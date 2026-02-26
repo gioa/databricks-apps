@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databricks Apps — Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #FF3621;
+  --orange: #FF6B35;
+  --brand: linear-gradient(135deg, #FF3621 0%, #FF6B35 100%);
+  --bg: #0A0A0F;
+  --surface: #111118;
+  --surface2: #16161F;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #F0F0F5;
+  --muted: #8888A0;
+  --muted2: #5A5A70;
+  --code-bg: #0D0D14;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ── HEADER ── */
+#site-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 60px;
+  background: rgba(10,10,15,0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  z-index: 200;
+  gap: 16px;
+}
+
+#hamburger {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+#hamburger:hover { background: var(--surface2); }
+#hamburger svg { display: block; }
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.header-logo-mark {
+  width: 28px; height: 28px;
+  background: var(--brand);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800; color: #fff;
+}
+.header-logo-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.header-logo-text span { color: var(--muted); font-weight: 400; }
+
+.version-badge {
+  background: rgba(255,54,33,0.15);
+  border: 1px solid rgba(255,54,33,0.3);
+  color: var(--orange);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.header-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+#search-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--muted);
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  font-family: 'Inter', sans-serif;
+  width: 260px;
+  max-width: 100%;
+}
+#search-btn:hover { border-color: var(--muted2); background: var(--surface2); }
+#search-btn svg { flex-shrink: 0; }
+.search-btn-shortcut {
+  margin-left: auto;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.header-nav a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+}
+.header-nav a:hover { color: var(--text); background: var(--surface2); }
+.header-nav a.active { color: var(--text); font-weight: 500; }
+.header-nav .gh-link {
+  display: flex;
+  align-items: center;
+  padding: 5px 8px;
+}
+
+/* ── LAYOUT ── */
+#app-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr 220px;
+  grid-template-rows: 1fr;
+  min-height: 100vh;
+  padding-top: 60px;
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  grid-column: 1;
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  padding: 20px 0 40px;
+}
+
+.nav-group { margin-bottom: 6px; }
+
+.nav-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 16px 6px 20px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+}
+.nav-group-header:hover { color: var(--muted); }
+.nav-group-header .chevron {
+  transition: transform 0.2s;
+  opacity: 0.5;
+}
+.nav-group-header.collapsed .chevron { transform: rotate(-90deg); }
+
+.nav-group-items { overflow: hidden; }
+.nav-group-items.collapsed { display: none; }
+
+.nav-item {
+  display: block;
+  padding: 7px 16px 7px 20px;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-decoration: none;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+  margin: 1px 0;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.nav-item.active {
+  color: var(--text);
+  border-left-color: var(--orange);
+  background: rgba(255,107,53,0.08);
+  font-weight: 500;
+}
+
+/* ── MAIN CONTENT ── */
+#main-content {
+  grid-column: 2;
+  padding: 48px 48px 80px;
+  min-width: 0;
+}
+
+.doc-page { display: none; }
+.doc-page.active { display: block; }
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted2);
+  margin-bottom: 20px;
+}
+.breadcrumb span { color: var(--muted); }
+.breadcrumb-sep { opacity: 0.4; }
+
+.doc-page h1 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  font-size: 17px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 16px;
+  max-width: 680px;
+}
+
+.reading-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 32px;
+}
+
+.doc-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 36px 0;
+}
+
+.doc-page h2 {
+  font-size: 21px;
+  font-weight: 650;
+  margin: 40px 0 14px;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 80px;
+}
+.doc-page h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 28px 0 10px;
+  color: var(--text);
+  scroll-margin-top: 80px;
+}
+.doc-page p { margin-bottom: 14px; max-width: 720px; }
+.doc-page ul, .doc-page ol {
+  padding-left: 22px;
+  margin-bottom: 16px;
+  max-width: 720px;
+}
+.doc-page li { margin-bottom: 6px; }
+.doc-page a { color: var(--orange); text-decoration: none; }
+.doc-page a:hover { text-decoration: underline; }
+
+/* ── CODE BLOCKS ── */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 18px 0;
+  max-width: 760px;
+}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.cbh-filename {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  flex: 1;
+}
+.cbh-lang {
+  font-size: 11px;
+  color: var(--muted2);
+  background: var(--surface2);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.cbh-copy {
+  background: none;
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 3px 8px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: background 0.15s, color 0.15s;
+}
+.cbh-copy:hover { background: var(--surface2); color: var(--text); }
+.cbh-copy.copied { color: #86EFAC; border-color: #86EFAC44; }
+
+.code-block pre {
+  padding: 16px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #C9D1D9;
+}
+
+/* Syntax highlighting */
+.kw  { color: #C084FC; }
+.fn  { color: #7DD3FC; }
+.str { color: #86EFAC; }
+.cmt { color: #4B5563; font-style: italic; }
+.num { color: #FCA5A5; }
+.dec { color: #FDE68A; }
+.op  { color: var(--muted2); }
+.y-key { color: #7DD3FC; }
+.y-val { color: #86EFAC; }
+
+/* Inline code */
+.doc-page code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  background: var(--code-bg);
+  border: 1px solid var(--border2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #C9D1D9;
+}
+.doc-page pre code { background: none; border: none; padding: 0; }
+
+/* ── CALLOUTS ── */
+.callout {
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 18px 0;
+  border-left: 3px solid;
+  max-width: 720px;
+  font-size: 14px;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.callout-info {
+  background: rgba(59,130,246,0.08);
+  border-color: #3B82F6;
+}
+.callout-info .callout-title { color: #93C5FD; }
+.callout-warning {
+  background: rgba(245,158,11,0.08);
+  border-color: #F59E0B;
+}
+.callout-warning .callout-title { color: #FCD34D; }
+.callout-tip {
+  background: rgba(34,197,94,0.08);
+  border-color: #22C55E;
+}
+.callout-tip .callout-title { color: #86EFAC; }
+
+/* ── TABLES ── */
+.doc-table-wrap {
+  overflow-x: auto;
+  margin: 18px 0;
+  max-width: 760px;
+}
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.doc-table th {
+  text-align: left;
+  padding: 9px 14px;
+  background: var(--surface2);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border2);
+}
+.doc-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.doc-table tr:last-child td { border-bottom: none; }
+.doc-table tr:hover td { background: rgba(255,255,255,0.02); }
+.doc-table td code { font-size: 12px; }
+
+/* ── PREV / NEXT ── */
+.prev-next {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 48px;
+  max-width: 760px;
+}
+.prev-next-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  text-decoration: none;
+  display: block;
+}
+.prev-next-card:hover {
+  border-color: var(--border2);
+  background: var(--surface2);
+}
+.prev-next-card.prev { grid-column: 1; }
+.prev-next-card.next { grid-column: 2; text-align: right; }
+.pnc-label {
+  font-size: 11px;
+  color: var(--muted2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.next .pnc-label { justify-content: flex-end; }
+.pnc-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* ── RIGHT TOC ── */
+#toc-panel {
+  grid-column: 3;
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 32px 20px 40px 16px;
+}
+
+.toc-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  margin-bottom: 12px;
+}
+
+.toc-list { list-style: none; }
+.toc-item { margin: 2px 0; }
+.toc-item a {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted2);
+  text-decoration: none;
+  padding: 3px 8px;
+  border-left: 2px solid transparent;
+  border-radius: 0 4px 4px 0;
+  transition: color 0.15s, border-color 0.15s;
+  line-height: 1.45;
+}
+.toc-item a:hover { color: var(--text); }
+.toc-item.active a {
+  color: var(--orange);
+  border-left-color: var(--orange);
+}
+.toc-item.h3 a { padding-left: 20px; font-size: 12px; }
+
+.toc-links {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.toc-links a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted2);
+  text-decoration: none;
+  padding: 4px 0;
+  transition: color 0.15s;
+}
+.toc-links a:hover { color: var(--text); }
+
+/* ── SEARCH MODAL ── */
+#search-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+}
+#search-modal.open { display: flex; }
+
+#search-modal-inner {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  width: 600px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 160px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.search-input-wrap svg { flex-shrink: 0; color: var(--muted2); }
+#search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+}
+#search-input::placeholder { color: var(--muted2); }
+.search-esc {
+  font-size: 11px;
+  color: var(--muted2);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+#search-results {
+  overflow-y: auto;
+  max-height: 480px;
+  padding: 10px 0;
+}
+
+.search-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  padding: 8px 18px 4px;
+}
+
+.search-result-item {
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background 0.12s;
+  border-radius: 6px;
+  margin: 0 8px;
+}
+.search-result-item:hover, .search-result-item.focused {
+  background: var(--surface2);
+}
+.sri-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.sri-excerpt {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.sri-title mark {
+  background: rgba(255,107,53,0.3);
+  color: var(--orange);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.search-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted2);
+  font-size: 14px;
+}
+.search-empty-icon { font-size: 32px; margin-bottom: 10px; }
+
+/* ── SIDEBAR OVERLAY (mobile) ── */
+#sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 149;
+}
+#sidebar-overlay.open { display: block; }
+
+/* ── SECTION ANCHORS ── */
+.section-link {
+  color: var(--muted2);
+  opacity: 0;
+  text-decoration: none;
+  margin-left: 8px;
+  font-size: 0.85em;
+  transition: opacity 0.15s;
+}
+.doc-page h2:hover .section-link,
+.doc-page h3:hover .section-link { opacity: 1; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1200px) {
+  #app-layout { grid-template-columns: 260px 1fr; }
+  #toc-panel { display: none; }
+}
+
+@media (max-width: 768px) {
+  #app-layout { grid-template-columns: 1fr; }
+  #sidebar {
+    position: fixed;
+    top: 60px; left: 0;
+    width: 280px;
+    height: calc(100vh - 60px);
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 150;
+  }
+  #sidebar.open { transform: translateX(0); }
+  #hamburger { display: flex; }
+  #main-content { padding: 32px 20px 60px; }
+  .prev-next { grid-template-columns: 1fr; }
+  .prev-next-card.next { grid-column: 1; text-align: left; }
+  .next .pnc-label { justify-content: flex-start; }
+  .header-center { display: none; }
+}
+
+@media (max-width: 480px) {
+  .doc-page h1 { font-size: 24px; }
+  .lead { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="site-header">
+  <button id="hamburger" onclick="toggleSidebar()" aria-label="Toggle navigation">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <a href="index.html" class="header-logo">
+    <div class="header-logo-mark">D</div>
+    <span class="header-logo-text">Databricks <span>Apps</span></span>
+  </a>
+  <span class="version-badge">v1.0</span>
+
+  <div class="header-center">
+    <button id="search-btn" onclick="openSearch()">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Search docs...
+      <span class="search-btn-shortcut">⌘K</span>
+    </button>
+  </div>
+
+  <nav class="header-nav">
+    <a href="docs.html" class="active">Docs</a>
+    <a href="#">Changelog</a>
+    <a href="https://github.com/databricks" class="gh-link" target="_blank" rel="noopener" aria-label="GitHub">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+      </svg>
+    </a>
+  </nav>
+</header>
+
+<!-- SIDEBAR OVERLAY -->
+<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- LAYOUT -->
+<div id="app-layout">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar"></nav>
+
+  <!-- MAIN CONTENT -->
+  <main id="main-content">
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- PAGE: first-app                                        -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <article class="doc-page" id="page-first-app">
+      <div class="breadcrumb"><span>Get Started</span><span class="breadcrumb-sep">/</span><span>Your First App</span></div>
+      <h1>Your First App</h1>
+      <p class="lead">Deploy a live, authenticated web app to Databricks in under 10 minutes — no servers required.</p>
+      <div class="reading-time">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        6 min read
+      </div>
+      <hr class="doc-divider">
+
+      <h2 id="fa-prereqs">Prerequisites</h2>
+      <ul>
+        <li>Python 3.8 or later</li>
+        <li>A Databricks workspace (any tier — free trial works)</li>
+        <li>The Databricks CLI (v0.200+)</li>
+      </ul>
+
+      <h2 id="fa-step1">Step 1: Install the CLI</h2>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="cbh-filename">terminal</span>
+          <span class="cbh-lang">Shell</span>
+          <button class="cbh-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="cmt"># macOS (Homebrew)</span>
+brew tap databricks/tap
+brew install databricks
+
+<span class="cmt"># Linux / Windows (pip)</span>
+pip install databricks-cli
+
+<span class="cmt"># Verify</span>
+databricks --version</pre>
+      </div>
+
+      <h2 id="fa-step2">Step 2: Configure Authentication</h2>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="cbh-filename">terminal</span>
+          <span class="cbh-lang">Shell</span>
+          <button class="cbh-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>databricks configure --token
+<span class="cmt"># &gt; Databricks Host: https://&lt;your-workspace&gt;.azuredatabricks.net</span>
+<span class="cmt"># &gt; Token: dapi••••••••••••••••</span>
+
+<span class="cmt"># Verify connection</span>
+databricks current-user me</pre>
+      </div>
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ Note</div>
+        You can also use OAuth (recommended for CI/CD). See <a href="#" onclick="navigate('auth');return false;">Authentication</a> for details.
+      </div>
+
+      <h2 id="fa-step3">Step 3: Create the App Record</h2>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="cbh-filename">terminal</span>
+          <span class="cbh-lang">Shell</span>
+          <button class="cbh-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>databricks apps create \
+  --name my-first-app \
+  --description <span class="str">"My first Databricks App"</span>
+<span class="cmt"># ✓ App 'my-first-app' created in workspace</span></pre>
+      </div>
+
+      <h2 id="fa-step4">Step 4: Write Your App</h2>
+      <p>Create a new directory and add the following three files:</p>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="cbh-filename">app.py</span>
+          <span class="cbh-lang">Python</span>
+          <button class="cbh-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> streamlit <span class="kw">as</span> st
+<span class="kw">import</span> os
+<span class="kw">from</span> databricks.sdk <span class="kw">import</span> WorkspaceClient
+
+st.<span class="fn">set_page_config</span>(page_title=<span class="str">"My First App"</span>, page_icon=<span class="str">"⚡"</span>)
+st.<span class="fn">title</span>(<span class="str">"Hello from Databricks Apps! ⚡"</span>)
+
+<span class="cmt"># The app runtime injects the authenticated user</span>
+w = <span class="fn">WorkspaceClient</span>()
+me = w.current_user.<span class="fn">me</span>()
+
+st.<span class="fn">success</span>(<span class="fn">f</span><span class="str">"Welcome, **{me.display_name}**!"</span>)
+st.<span class="fn">write</span>(<span class="str">"You're running a live app on the Databricks Lakehouse."</span>)
+
+<span class="kw">if</span> st.<span class="fn">button</span>(<span class="str">"Show my groups"</span>):
+    groups = [g.display <span class="kw">for</span> g <span class="kw">in</span> me.groups]
+    st.<span class="fn">json</span>(groups)</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="cbh-filename">requirements.txt</span>
+          <span class="cbh-lang">Text</span>
+          <button class="cbh-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>streamlit&gt;=<span class="num">1.28</span>.<span class="num">0</span>
+databricks-sdk&gt;=<span class="num">0.20</span>.<span class="num">0</span></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="cbh-filename">app.yml</span>
+          <span class="cbh-lang">YAML</span>
+          <button class="cbh-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="y-key">command</span>: [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"streamlit"</span>, <span class="str">"run"</span>, <span class="str">"app.py"</span>,
+          <span class="str">"--server.port"</span>, <span class="str">"8080"</span>, <span class="str">"--server.address"</span>, <span class="str">"0.0.0.0"</span>]</pre>
+      </div>
+
+      <h2 id="fa-step5">Step 5: Run Locally</h2>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="cbh-filename">terminal</span>
+          <span class="cbh-lang">Shell</span>
+          <button class="cbh-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>databricks apps run local
+<span class="cmt"># ✓ Injecting workspace credentials...</span>
+<span class="cmt"># ✓ App running at http://localhost:8080</span></pre>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Tip</div>
+        Use the <code>--reload</code> flag for hot-reloading during development: <code>databricks apps run local --reload</code>
+      </div>
+
+      <h2 id="fa-step6">Step 6: Deploy</h2>
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="cbh-filename">terminal</span>
+          <span class="cbh-lang">Shell</span>
+          <button class="cbh-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>databricks apps deploy --name my-first-app --watch
+<span class="cmt"># ✓ Uploading bundle to workspace...</span>
+<span class="cmt"># ✓ Provisioning compute...</span>
+<span class="cmt"># ✓ Health checks passed (2.3s)</span>
+<span class="cmt">#</span>
+<span class="cmt"># Live at: https://my-first-app-acme.databricks.app</span></pre>
+      </div>
+
+      <h2 id="fa-next">Next Steps</h2>
+      <ul>
+        <li><a href="#" onclick="navigate('app-yml');return false;">Configure resources in app.yml</a> — declare warehouses, secrets, and permissions</li>
+        <li><a href="#" onclick="navigate('python-sdk');return false;">Add data access with the Python SDK</a> — query tables, trigger jobs, call models</li>
+        <li><a href="#" onclick="navigate('cicd');return false;">Set up automated deployments</a> — GitHub Actions CI/CD pipeline</li>
+      </ul>
+
+      <hr class="doc-divider">
+      <div id="prev-next-first-app"></div>
+    </article>
+
+    <!-- PAGE: cli -->
+    <article class="doc-page" id="page-cli">
+      <div class="breadcrumb"><span>Get Started</span><span class="breadcrumb-sep">/</span><span>CLI Reference</span></div>
+      <h1>CLI Reference</h1>
+      <p class="lead">Complete reference for all <code>databricks apps</code> subcommands.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>10 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="cli-install">Installation</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># macOS (Homebrew)</span>
+brew tap databricks/tap
+brew install databricks
+
+<span class="cmt"># Linux / Windows (pip)</span>
+pip install databricks-cli
+
+<span class="cmt"># Verify</span>
+databricks --version</pre>
+      </div>
+
+      <h2 id="cli-create">databricks apps create</h2>
+      <p>Creates a new app record in your Databricks workspace. This registers the app but does not deploy any code yet.</p>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Flag</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+        <tr><td><code>--name</code></td><td>string</td><td><em>required</em></td><td>Unique name for the app within the workspace.</td></tr>
+        <tr><td><code>--description</code></td><td>string</td><td>""</td><td>Human-readable description shown in the workspace UI.</td></tr>
+        <tr><td><code>--no-wait</code></td><td>bool</td><td>false</td><td>Return immediately without waiting for the app record to be provisioned.</td></tr>
+      </tbody></table></div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks apps create \
+  --name analytics-portal \
+  --description <span class="str">"Company-wide analytics hub"</span></pre>
+      </div>
+
+      <h2 id="cli-deploy">databricks apps deploy</h2>
+      <p>Packages your local source directory and deploys it to the app. Runs health checks and waits for the app to become healthy before returning.</p>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Flag</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+        <tr><td><code>--name</code></td><td>string</td><td>from app.yml</td><td>Name of the app to deploy to.</td></tr>
+        <tr><td><code>--watch</code></td><td>bool</td><td>false</td><td>Stream deployment progress and logs until healthy.</td></tr>
+        <tr><td><code>--no-wait</code></td><td>bool</td><td>false</td><td>Submit deployment and return immediately.</td></tr>
+        <tr><td><code>--source-code-path</code></td><td>string</td><td>"."</td><td>Local directory to bundle and upload.</td></tr>
+      </tbody></table></div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks apps deploy \
+  --name analytics-portal \
+  --source-code-path ./portal \
+  --watch</pre>
+      </div>
+
+      <h2 id="cli-run">databricks apps run local</h2>
+      <p>Starts your app locally with real workspace credentials injected. Ideal for iterative development before deploying.</p>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Flag</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+        <tr><td><code>--reload</code></td><td>bool</td><td>false</td><td>Watch for file changes and restart the app automatically.</td></tr>
+        <tr><td><code>--port</code></td><td>int</td><td>8080</td><td>Local port to bind the app server to.</td></tr>
+        <tr><td><code>--env-file</code></td><td>string</td><td>""</td><td>Path to a .env file to merge into the injected environment.</td></tr>
+      </tbody></table></div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks apps run local --reload</pre>
+      </div>
+
+      <h2 id="cli-delete">databricks apps delete</h2>
+      <p>Permanently deletes an app and all its deployments from the workspace. This action cannot be undone.</p>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Flag</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+        <tr><td><code>--name</code></td><td>string</td><td><em>required</em></td><td>Name of the app to delete.</td></tr>
+        <tr><td><code>--force</code></td><td>bool</td><td>false</td><td>Skip the confirmation prompt.</td></tr>
+      </tbody></table></div>
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Warning</div>
+        This action is irreversible. All deployments and logs will be permanently deleted.
+      </div>
+
+      <h2 id="cli-list">databricks apps list</h2>
+      <p>Lists all apps in the current workspace that you have permission to view.</p>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Flag</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+        <tr><td><code>--output</code></td><td>string</td><td>"table"</td><td>Output format: <code>table</code> or <code>json</code>.</td></tr>
+        <tr><td><code>--filter</code></td><td>string</td><td>""</td><td>Filter apps by name substring.</td></tr>
+      </tbody></table></div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks apps list --output json | jq <span class="str">'.[].name'</span></pre>
+      </div>
+
+      <h2 id="cli-logs">databricks apps logs</h2>
+      <p>Retrieves and optionally streams logs from a deployed app. Supports filtering by severity level and time range.</p>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Flag</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+        <tr><td><code>--name</code></td><td>string</td><td><em>required</em></td><td>Name of the app.</td></tr>
+        <tr><td><code>--tail</code></td><td>bool</td><td>false</td><td>Follow logs in real time (like <code>tail -f</code>).</td></tr>
+        <tr><td><code>--since</code></td><td>duration</td><td>"1h"</td><td>Return logs from this far back (e.g. <code>30m</code>, <code>6h</code>, <code>7d</code>).</td></tr>
+        <tr><td><code>--level</code></td><td>string</td><td>"info"</td><td>Minimum log level: <code>debug</code>, <code>info</code>, <code>warn</code>, <code>error</code>.</td></tr>
+      </tbody></table></div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks apps logs --name my-app --tail --level error</pre>
+      </div>
+
+      <h2 id="cli-permissions">databricks apps permissions</h2>
+      <p>Manage who can access your app. Supports <code>set</code>, <code>list</code>, and <code>delete</code> subcommands for users, groups, and service principals.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># Grant access to a user</span>
+databricks apps permissions set \
+  --name my-app \
+  --user alice@company.com \
+  --level CAN_USE
+
+<span class="cmt"># Grant access to a group</span>
+databricks apps permissions set \
+  --name my-app \
+  --group data-team \
+  --level CAN_VIEW
+
+<span class="cmt"># List current permissions</span>
+databricks apps permissions list --name my-app</pre>
+      </div>
+
+      <h2 id="cli-open">databricks apps open</h2>
+      <p>Opens the live app URL in your system's default web browser. Useful for quickly checking a deployed app without looking up the URL.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks apps open --name my-app</pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-cli"></div>
+    </article>
+
+    <!-- PAGE: auth -->
+    <article class="doc-page" id="page-auth">
+      <div class="breadcrumb"><span>Get Started</span><span class="breadcrumb-sep">/</span><span>Authentication</span></div>
+      <h1>Authentication</h1>
+      <p class="lead">Databricks Apps authenticates users automatically via your organization's SSO — no auth code required.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>7 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="auth-overview">Overview</h2>
+      <p>Apps deployed on Databricks inherit the workspace's identity infrastructure. Every app URL is protected — unauthenticated visitors are redirected to your organization's IdP automatically. Once authenticated, the Databricks runtime injects a short-lived OAuth token into the app process environment. The Python SDK and SQL connector pick this up with zero configuration on your part.</p>
+      <p>This means you get enterprise-grade authentication — SSO, MFA, session management — for free, without writing a single line of auth code.</p>
+
+      <h2 id="auth-flow">How User Auth Works</h2>
+      <ol>
+        <li>User navigates to <code>https://my-app.databricks.app</code></li>
+        <li>Databricks redirects to your IdP (Okta, Azure AD, Google Workspace, etc.)</li>
+        <li>User authenticates via your organization's standard login flow</li>
+        <li>On success, Databricks issues a scoped OAuth token for the user</li>
+        <li>The token is injected into the app environment as <code>DATABRICKS_TOKEN</code></li>
+        <li>The SDK and SQL connector use it transparently — no extra config needed</li>
+      </ol>
+
+      <h2 id="auth-current-user">Accessing the Current User</h2>
+      <p>Use the SDK to retrieve the identity of whoever is currently using the app:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">from</span> databricks.sdk <span class="kw">import</span> WorkspaceClient
+
+w = <span class="fn">WorkspaceClient</span>()
+me = w.current_user.<span class="fn">me</span>()
+
+<span class="fn">print</span>(me.display_name)   <span class="cmt"># "Alice Johnson"</span>
+<span class="fn">print</span>(me.user_name)      <span class="cmt"># "alice@company.com"</span>
+<span class="fn">print</span>([g.display <span class="kw">for</span> g <span class="kw">in</span> me.groups])  <span class="cmt"># ["data-team", "analysts"]</span></pre>
+      </div>
+
+      <h2 id="auth-service-principals">Service Principals</h2>
+      <p>For automated access scenarios — CI/CD pipelines, scheduled operations — use a service principal instead of a personal account:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># Create a service principal</span>
+databricks service-principals create --display-name my-app-sp
+
+<span class="cmt"># Assign app management permissions</span>
+databricks apps permissions set \
+  --name my-app \
+  --service-principal-name my-app-sp \
+  --level CAN_MANAGE</pre>
+      </div>
+
+      <h2 id="auth-scopes">Token Scopes</h2>
+      <p>Injected tokens are scoped to the minimum permissions required. The following scopes are granted by default:</p>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Scope</th><th>Description</th><th>Default</th></tr></thead><tbody>
+        <tr><td><code>sql</code></td><td>Execute SQL against warehouses</td><td>✓</td></tr>
+        <tr><td><code>clusters</code></td><td>Read cluster metadata</td><td>✓</td></tr>
+        <tr><td><code>jobs</code></td><td>Trigger and monitor jobs</td><td>✓</td></tr>
+        <tr><td><code>models</code></td><td>Call Model Serving endpoints</td><td>✓</td></tr>
+        <tr><td><code>files</code></td><td>Read/write Unity Catalog Volumes</td><td>✓</td></tr>
+        <tr><td><code>admin</code></td><td>Workspace admin operations</td><td>✗</td></tr>
+      </tbody></table></div>
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ Note</div>
+        Tokens are automatically rotated every hour. The SDK handles refresh transparently — your app never needs to manage token lifecycle.
+      </div>
+
+      <h2 id="auth-oauth-cicd">OAuth for CI/CD (M2M)</h2>
+      <p>For non-interactive machine-to-machine authentication, use the OAuth client credentials flow with a service principal's client ID and secret:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">deploy.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">import</span> os
+<span class="kw">from</span> databricks.sdk <span class="kw">import</span> WorkspaceClient
+<span class="kw">from</span> databricks.sdk.credentials_provider <span class="kw">import</span> oauth_service_principal
+
+<span class="cmt"># Set in CI environment: DATABRICKS_HOST, CLIENT_ID, CLIENT_SECRET</span>
+w = <span class="fn">WorkspaceClient</span>(
+    host=os.environ[<span class="str">"DATABRICKS_HOST"</span>],
+    credentials_provider=<span class="fn">oauth_service_principal</span>(
+        client_id=os.environ[<span class="str">"CLIENT_ID"</span>],
+        client_secret=os.environ[<span class="str">"CLIENT_SECRET"</span>],
+    )
+)
+
+<span class="cmt"># Authenticated as the service principal</span>
+me = w.current_user.<span class="fn">me</span>()
+<span class="fn">print</span>(<span class="fn">f</span><span class="str">"Authenticated as: {me.display_name}"</span>)</pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-auth"></div>
+    </article>
+
+    <!-- PAGE: app-yml -->
+    <article class="doc-page" id="page-app-yml">
+      <div class="breadcrumb"><span>Get Started</span><span class="breadcrumb-sep">/</span><span>app.yml Reference</span></div>
+      <h1>app.yml Reference</h1>
+      <p class="lead">The <code>app.yml</code> manifest defines how your app starts, what resources it accesses, and who can use it.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>8 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="yml-minimal">Minimal Configuration</h2>
+      <p>The only required field is <code>command</code> — the shell command that starts your app server:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">command</span>: [<span class="y-val">"python"</span>, <span class="y-val">"-m"</span>, <span class="y-val">"streamlit"</span>, <span class="y-val">"run"</span>, <span class="y-val">"app.py"</span>,
+          <span class="y-val">"--server.port"</span>, <span class="y-val">"8080"</span>]</pre>
+      </div>
+
+      <h2 id="yml-command">command</h2>
+      <p><strong>Type:</strong> array of strings — <strong>Required</strong></p>
+      <p>The startup command for the app. The app must listen on port <code>8080</code> (or the port specified in the command). The runtime health-checks this port before routing traffic.</p>
+
+      <h2 id="yml-env">env</h2>
+      <p><strong>Type:</strong> list — <strong>Optional</strong></p>
+      <p>Define environment variables to inject into the app process. Values can be literals or references to Databricks Secrets:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">env</span>:
+  - <span class="y-key">name</span>: <span class="y-val">LOG_LEVEL</span>
+    <span class="y-key">value</span>: <span class="y-val">info</span>
+  - <span class="y-key">name</span>: <span class="y-val">API_KEY</span>
+    <span class="y-key">valueFrom</span>:
+      <span class="y-key">secretRef</span>:
+        <span class="y-key">scope</span>: <span class="y-val">my-app-secrets</span>
+        <span class="y-key">key</span>: <span class="y-val">openai_api_key</span></pre>
+      </div>
+
+      <h2 id="yml-resources">resources</h2>
+      <p><strong>Type:</strong> list — <strong>Optional</strong></p>
+      <p>Declare Databricks resources the app depends on. Declaring resources allows Databricks to validate permissions at deploy time and show the app's dependencies in the workspace UI:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">resources</span>:
+  - <span class="y-key">name</span>: <span class="y-val">main-warehouse</span>
+    <span class="y-key">type</span>: <span class="y-val">SQL_WAREHOUSE</span>
+    <span class="y-key">id</span>: <span class="y-val">"${var.warehouse_id}"</span>
+  - <span class="y-key">name</span>: <span class="y-val">serving-endpoint</span>
+    <span class="y-key">type</span>: <span class="y-val">SERVING_ENDPOINT</span>
+    <span class="y-key">name</span>: <span class="y-val">llm-endpoint</span></pre>
+      </div>
+
+      <h2 id="yml-permissions">permissions</h2>
+      <p><strong>Type:</strong> list — <strong>Optional</strong></p>
+      <p>Set default access control. These are applied automatically on first deploy and merged with any permissions set via the CLI:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">permissions</span>:
+  - <span class="y-key">level</span>: <span class="y-val">CAN_USE</span>
+    <span class="y-key">group_name</span>: <span class="y-val">data-analysts</span>
+  - <span class="y-key">level</span>: <span class="y-val">CAN_MANAGE</span>
+    <span class="y-key">service_principal_name</span>: <span class="y-val">deploy-bot</span></pre>
+      </div>
+
+      <h2 id="yml-description">description</h2>
+      <p><strong>Type:</strong> string — <strong>Optional</strong></p>
+      <p>A human-readable description displayed in the Databricks workspace Apps section. Supports plain text up to 512 characters.</p>
+
+      <h2 id="yml-full">Full Annotated Example</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># Human-readable description</span>
+<span class="y-key">description</span>: <span class="y-val">"Company analytics portal — sales and ops dashboards"</span>
+
+<span class="cmt"># Startup command — app must listen on port 8080</span>
+<span class="y-key">command</span>: [<span class="y-val">"python"</span>, <span class="y-val">"-m"</span>, <span class="y-val">"streamlit"</span>, <span class="y-val">"run"</span>, <span class="y-val">"app.py"</span>,
+          <span class="y-val">"--server.port"</span>, <span class="y-val">"8080"</span>, <span class="y-val">"--server.address"</span>, <span class="y-val">"0.0.0.0"</span>]
+
+<span class="cmt"># Environment variables</span>
+<span class="y-key">env</span>:
+  - <span class="y-key">name</span>: <span class="y-val">LOG_LEVEL</span>
+    <span class="y-key">value</span>: <span class="y-val">info</span>
+  - <span class="y-key">name</span>: <span class="y-val">WAREHOUSE_ID</span>
+    <span class="y-key">value</span>: <span class="y-val">"${var.warehouse_id}"</span>
+  - <span class="y-key">name</span>: <span class="y-val">OPENAI_API_KEY</span>
+    <span class="y-key">valueFrom</span>:
+      <span class="y-key">secretRef</span>:
+        <span class="y-key">scope</span>: <span class="y-val">portal-secrets</span>
+        <span class="y-key">key</span>: <span class="y-val">openai-key</span>
+
+<span class="cmt"># Declare resource dependencies</span>
+<span class="y-key">resources</span>:
+  - <span class="y-key">name</span>: <span class="y-val">analytics-warehouse</span>
+    <span class="y-key">type</span>: <span class="y-val">SQL_WAREHOUSE</span>
+    <span class="y-key">id</span>: <span class="y-val">"${var.warehouse_id}"</span>
+  - <span class="y-key">name</span>: <span class="y-val">llm-endpoint</span>
+    <span class="y-key">type</span>: <span class="y-val">SERVING_ENDPOINT</span>
+    <span class="y-key">name</span>: <span class="y-val">databricks-dbrx-instruct</span>
+
+<span class="cmt"># Default access control</span>
+<span class="y-key">permissions</span>:
+  - <span class="y-key">level</span>: <span class="y-val">CAN_USE</span>
+    <span class="y-key">group_name</span>: <span class="y-val">data-analysts</span>
+  - <span class="y-key">level</span>: <span class="y-val">CAN_MANAGE</span>
+    <span class="y-key">service_principal_name</span>: <span class="y-val">deploy-bot</span></pre>
+      </div>
+
+      <h2 id="yml-vars">Variable Substitution</h2>
+      <p>Use <code>${var.name}</code> syntax to parameterize your manifest. Variables are resolved at deploy time and can be passed via the CLI. This is useful for deploying the same app to multiple environments with different resource IDs:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># Pass variables at deploy time</span>
+databricks apps deploy \
+  --name analytics-portal \
+  --var warehouse_id=abc123ef \
+  --var environment=production \
+  --watch</pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-app-yml"></div>
+    </article>
+
+    <!-- PAGE: python-sdk -->
+    <article class="doc-page" id="page-python-sdk">
+      <div class="breadcrumb"><span>Develop</span><span class="breadcrumb-sep">/</span><span>Python SDK</span></div>
+      <h1>Python SDK</h1>
+      <p class="lead">The Databricks SDK for Python gives your app full access to the workspace — jobs, clusters, tables, models, and more.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>9 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="sdk-install">Installation</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>pip install databricks-sdk</pre>
+      </div>
+
+      <h2 id="sdk-auth">Auto-Authentication</h2>
+      <p>Inside the Databricks Apps runtime, <code>WorkspaceClient()</code> with no arguments automatically discovers and uses the injected OAuth token. You never need to manage credentials in your app code:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">from</span> databricks.sdk <span class="kw">import</span> WorkspaceClient
+
+<span class="cmt"># Auto-authenticates from injected environment — no config needed</span>
+w = <span class="fn">WorkspaceClient</span>()</pre>
+      </div>
+      <p>Outside the runtime (local development, CI), the SDK falls back to your configured profile or environment variables. See <a href="#" onclick="navigate('local-dev');return false;">Local Development</a> for details.</p>
+
+      <h2 id="sdk-patterns">Common Patterns</h2>
+
+      <h3 id="sdk-current-user">Get Current User</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>me = w.current_user.<span class="fn">me</span>()
+<span class="fn">print</span>(<span class="fn">f</span><span class="str">"Hello, {me.display_name}!"</span>)</pre>
+      </div>
+
+      <h3 id="sdk-tables">List Unity Catalog Tables</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>tables = w.tables.<span class="fn">list</span>(catalog_name=<span class="str">"main"</span>, schema_name=<span class="str">"default"</span>)
+<span class="kw">for</span> table <span class="kw">in</span> tables:
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"{table.full_name} ({table.table_type.value})"</span>)</pre>
+      </div>
+
+      <h3 id="sdk-jobs">Trigger a Job Run</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>run = w.jobs.<span class="fn">run_now</span>(job_id=<span class="num">12345</span>)
+<span class="cmt"># Block until the job finishes</span>
+w.jobs.<span class="fn">wait_get_run_job_terminated_or_skipped</span>(run_id=run.run_id)
+<span class="fn">print</span>(<span class="str">"Job completed!"</span>)</pre>
+      </div>
+
+      <h3 id="sdk-serving">Call a Serving Endpoint</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">import</span> json
+
+response = w.serving_endpoints.<span class="fn">query</span>(
+    name=<span class="str">"my-llm-endpoint"</span>,
+    dataframe_records=[{<span class="str">"prompt"</span>: <span class="str">"Summarize this data: ..."</span>}]
+)
+<span class="fn">print</span>(response.predictions[<span class="num">0</span>])</pre>
+      </div>
+
+      <h3 id="sdk-volumes">Upload to a Volume</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">with</span> <span class="fn">open</span>(<span class="str">"report.csv"</span>, <span class="str">"rb"</span>) <span class="kw">as</span> f:
+    w.files.<span class="fn">upload</span>(<span class="str">"/Volumes/main/data/uploads/report.csv"</span>, f)
+<span class="fn">print</span>(<span class="str">"Upload complete!"</span>)</pre>
+      </div>
+
+      <h2 id="sdk-errors">Error Handling</h2>
+      <p>The SDK raises typed exceptions from the <code>databricks.sdk.errors</code> module. Always handle <code>NotFound</code> and <code>PermissionDenied</code> gracefully in user-facing apps:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">from</span> databricks.sdk.errors <span class="kw">import</span> NotFound, PermissionDenied, BadRequest
+
+<span class="kw">try</span>:
+    table = w.tables.<span class="fn">get</span>(<span class="str">"main.analytics.sales"</span>)
+<span class="kw">except</span> NotFound:
+    st.<span class="fn">error</span>(<span class="str">"Table not found. Check the catalog and schema names."</span>)
+<span class="kw">except</span> PermissionDenied:
+    st.<span class="fn">error</span>(<span class="str">"You don't have permission to access this table."</span>)
+<span class="kw">except</span> BadRequest <span class="kw">as</span> e:
+    st.<span class="fn">error</span>(<span class="fn">f</span><span class="str">"Bad request: {e}"</span>)</pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-python-sdk"></div>
+    </article>
+
+    <!-- PAGE: querying-data -->
+    <article class="doc-page" id="page-querying-data">
+      <div class="breadcrumb"><span>Develop</span><span class="breadcrumb-sep">/</span><span>Querying Data</span></div>
+      <h1>Querying Data</h1>
+      <p class="lead">Access your Unity Catalog tables and views from your app using the SQL connector or Spark Connect.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>8 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="qd-which">Which to Use</h2>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th></th><th>SQL Connector</th><th>Spark Connect</th></tr></thead><tbody>
+        <tr><td><strong>Best for</strong></td><td>Simple queries, dashboards</td><td>Complex transforms, ML pipelines</td></tr>
+        <tr><td><strong>Returns</strong></td><td>Cursor / Pandas DataFrame</td><td>Spark DataFrame</td></tr>
+        <tr><td><strong>Requires</strong></td><td>SQL Warehouse</td><td>Cluster (DBR 13+)</td></tr>
+        <tr><td><strong>Install</strong></td><td><code>pip install databricks-sql-connector</code></td><td><code>pip install databricks-connect</code></td></tr>
+      </tbody></table></div>
+
+      <h2 id="qd-sql">SQL Connector</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>pip install databricks-sql-connector</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">from</span> databricks <span class="kw">import</span> sql
+<span class="kw">import</span> os
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="kw">def</span> <span class="fn">query</span>(sql_text: <span class="fn">str</span>) -> pd.DataFrame:
+    <span class="kw">with</span> sql.<span class="fn">connect</span>(
+        server_hostname=os.environ[<span class="str">"DATABRICKS_HOST"</span>],
+        http_path=os.environ[<span class="str">"DATABRICKS_SQL_PATH"</span>],
+        credentials_provider=<span class="kw">lambda</span>: {<span class="str">"token"</span>: os.environ[<span class="str">"DATABRICKS_TOKEN"</span>]}
+    ) <span class="kw">as</span> conn:
+        <span class="kw">with</span> conn.<span class="fn">cursor</span>() <span class="kw">as</span> cur:
+            cur.<span class="fn">execute</span>(sql_text)
+            <span class="kw">return</span> cur.<span class="fn">fetchall_arrow</span>().<span class="fn">to_pandas</span>()
+
+<span class="cmt"># Usage</span>
+df = <span class="fn">query</span>(<span class="str">"""
+    SELECT product, SUM(revenue) as total_revenue
+    FROM catalog.sales.transactions
+    WHERE date &gt;= current_date - INTERVAL 30 DAYS
+    GROUP BY product
+    ORDER BY total_revenue DESC
+    LIMIT 20
+"""</span>)</pre>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Tip</div>
+        Store the connection in <code>st.cache_resource</code> (Streamlit) or as a module-level singleton to avoid reconnecting on every request. Connection pooling significantly improves dashboard load times.
+      </div>
+
+      <h2 id="qd-spark">Spark Connect</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>pip install databricks-connect</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">from</span> databricks.connect <span class="kw">import</span> DatabricksSession
+
+spark = DatabricksSession.builder.<span class="fn">getOrCreate</span>()
+
+df = spark.<span class="fn">table</span>(<span class="str">"catalog.sales.transactions"</span>) \
+    .<span class="fn">filter</span>(<span class="str">"date &gt;= current_date - 30"</span>) \
+    .<span class="fn">groupBy</span>(<span class="str">"region"</span>) \
+    .<span class="fn">agg</span>({<span class="str">"revenue"</span>: <span class="str">"sum"</span>}) \
+    .<span class="fn">toPandas</span>()</pre>
+      </div>
+
+      <h2 id="qd-params">Parameterized Queries</h2>
+      <p>Always use parameterized queries to prevent SQL injection attacks. Never interpolate user-supplied values directly into SQL strings:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># ✓ Safe — use parameterized placeholders</span>
+<span class="kw">with</span> conn.<span class="fn">cursor</span>() <span class="kw">as</span> cur:
+    cur.<span class="fn">execute</span>(
+        <span class="str">"SELECT * FROM sales WHERE region = ? AND year = ?"</span>,
+        [user_region, user_year]
+    )
+
+<span class="cmt"># ✗ Dangerous — never do this with user input</span>
+<span class="cmt"># cur.execute(f"SELECT * FROM sales WHERE region = '{user_region}'")</span></pre>
+      </div>
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Warning</div>
+        SQL injection is a serious security vulnerability. Always use <code>?</code> parameter placeholders when incorporating any user-supplied or external values into queries.
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-querying-data"></div>
+    </article>
+
+    <!-- PAGE: secrets -->
+    <article class="doc-page" id="page-secrets">
+      <div class="breadcrumb"><span>Develop</span><span class="breadcrumb-sep">/</span><span>Secrets Management</span></div>
+      <h1>Secrets Management</h1>
+      <p class="lead">Inject API keys and credentials at runtime without hardcoding them in your source code.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>6 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="sec-scope">Create a Secret Scope</h2>
+      <p>Secret scopes are named containers that hold related secrets. Create one per app or environment:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks secrets create-scope --scope my-app-secrets</pre>
+      </div>
+
+      <h2 id="sec-add">Add a Secret</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks secrets put-secret \
+  --scope my-app-secrets \
+  --key openai-api-key \
+  --string-value <span class="str">"sk-..."</span></pre>
+      </div>
+
+      <h2 id="sec-yml">Reference in app.yml</h2>
+      <p>Wire the secret to an environment variable in your manifest. The value is injected at startup and is never stored in your source code:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">env</span>:
+  - <span class="y-key">name</span>: <span class="y-val">OPENAI_API_KEY</span>
+    <span class="y-key">valueFrom</span>:
+      <span class="y-key">secretRef</span>:
+        <span class="y-key">scope</span>: <span class="y-val">my-app-secrets</span>
+        <span class="y-key">key</span>: <span class="y-val">openai-api-key</span></pre>
+      </div>
+
+      <h2 id="sec-python">Access in Python</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">import</span> os
+
+api_key = os.environ[<span class="str">"OPENAI_API_KEY"</span>]
+<span class="cmt"># Use it — the value is never logged or stored in plain text</span></pre>
+      </div>
+
+      <h2 id="sec-rotate">Listing and Rotating</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># List secrets in a scope (keys only — values are never shown)</span>
+databricks secrets list --scope my-app-secrets
+
+<span class="cmt"># Rotate a secret (update its value)</span>
+databricks secrets put-secret \
+  --scope my-app-secrets \
+  --key openai-api-key \
+  --string-value <span class="str">"sk-new-key..."</span>
+<span class="cmt"># The app picks up the new value on next restart</span></pre>
+      </div>
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Warning</div>
+        Never read secrets via the Databricks Secrets API directly in app code — use the environment variable pattern shown above. Secret values are automatically redacted from app logs to prevent accidental exposure.
+      </div>
+
+      <h2 id="sec-acl">Granting Access</h2>
+      <p>Control which principals (users, service principals, groups) can read secrets in a scope:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># Grant READ to a service principal</span>
+databricks secrets put-acl \
+  --scope my-app-secrets \
+  --principal deploy-bot \
+  --permission READ
+
+<span class="cmt"># Grant READ to a group</span>
+databricks secrets put-acl \
+  --scope my-app-secrets \
+  --principal data-engineers \
+  --permission READ
+
+<span class="cmt"># List ACLs on a scope</span>
+databricks secrets list-acls --scope my-app-secrets</pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-secrets"></div>
+    </article>
+
+    <!-- PAGE: ai-serving -->
+    <article class="doc-page" id="page-ai-serving">
+      <div class="breadcrumb"><span>Develop</span><span class="breadcrumb-sep">/</span><span>AI &amp; Model Serving</span></div>
+      <h1>AI &amp; Model Serving</h1>
+      <p class="lead">Call Foundation Models and custom ML endpoints from your app — with the same auth token your app already has.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>9 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="ai-foundation">Foundation Models API</h2>
+      <p>Databricks hosts world-class open models that you can call directly via the SDK, using your app's existing authentication:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">from</span> databricks.sdk <span class="kw">import</span> WorkspaceClient
+<span class="kw">from</span> databricks.sdk.service.serving <span class="kw">import</span> ChatMessage, ChatMessageRole
+
+w = <span class="fn">WorkspaceClient</span>()
+
+response = w.serving_endpoints.<span class="fn">query</span>(
+    name=<span class="str">"databricks-dbrx-instruct"</span>,
+    messages=[
+        <span class="fn">ChatMessage</span>(
+            role=ChatMessageRole.SYSTEM,
+            content=<span class="str">"You are a helpful data analyst."</span>
+        ),
+        <span class="fn">ChatMessage</span>(
+            role=ChatMessageRole.USER,
+            content=<span class="str">"Summarize the top 3 revenue trends from this data: ..."</span>
+        )
+    ],
+    max_tokens=<span class="num">512</span>,
+    temperature=<span class="num">0.1</span>,
+)
+<span class="fn">print</span>(response.choices[<span class="num">0</span>].message.content)</pre>
+      </div>
+
+      <h2 id="ai-custom">Custom Model Endpoints</h2>
+      <p>Call your own MLflow-deployed models the same way. The SDK automatically handles auth and serialization:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># Query a custom churn prediction model</span>
+response = w.serving_endpoints.<span class="fn">query</span>(
+    name=<span class="str">"churn-prediction-v2"</span>,
+    dataframe_records=[
+        {<span class="str">"user_id"</span>: <span class="num">1001</span>, <span class="str">"days_since_login"</span>: <span class="num">45</span>, <span class="str">"plan"</span>: <span class="str">"basic"</span>}
+    ]
+)
+churn_prob = response.predictions[<span class="num">0</span>][<span class="str">"churn_probability"</span>]
+<span class="fn">print</span>(<span class="fn">f</span><span class="str">"Churn risk: {churn_prob:.1%}"</span>)</pre>
+      </div>
+
+      <h2 id="ai-streaming">Streaming Responses</h2>
+      <p>For chat interfaces, stream tokens as they are generated for a better user experience:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">import</span> streamlit <span class="kw">as</span> st
+<span class="kw">from</span> databricks.sdk <span class="kw">import</span> WorkspaceClient
+
+w = <span class="fn">WorkspaceClient</span>()
+
+<span class="kw">if</span> prompt := st.<span class="fn">chat_input</span>(<span class="str">"Ask your data a question"</span>):
+    <span class="kw">with</span> st.<span class="fn">chat_message</span>(<span class="str">"assistant"</span>):
+        stream = w.serving_endpoints.<span class="fn">query</span>(
+            name=<span class="str">"databricks-meta-llama-3-1-70b-instruct"</span>,
+            messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}],
+            stream=<span class="kw">True</span>,
+        )
+        st.<span class="fn">write_stream</span>(
+            chunk.choices[<span class="num">0</span>].delta.content
+            <span class="kw">for</span> chunk <span class="kw">in</span> stream
+            <span class="kw">if</span> chunk.choices
+        )</pre>
+      </div>
+
+      <h2 id="ai-rag">RAG Pattern</h2>
+      <p>Retrieval-Augmented Generation combines a vector search retrieval step with a generative model. The retrieved context is injected into the prompt to ground the model's response in your actual data:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">def</span> <span class="fn">rag_query</span>(user_question: <span class="fn">str</span>, w: WorkspaceClient) -> <span class="fn">str</span>:
+    <span class="cmt"># Step 1: Retrieve relevant context from Vector Search</span>
+    results = w.vector_search_indexes.<span class="fn">query_index</span>(
+        index_name=<span class="str">"main.docs.product_index"</span>,
+        columns=[<span class="str">"content"</span>, <span class="str">"source"</span>],
+        query_text=user_question,
+        num_results=<span class="num">3</span>,
+    )
+    context = <span class="str">"\n\n"</span>.<span class="fn">join</span>(r[<span class="str">"content"</span>] <span class="kw">for</span> r <span class="kw">in</span> results.result.data_array)
+
+    <span class="cmt"># Step 2: Generate answer with context</span>
+    response = w.serving_endpoints.<span class="fn">query</span>(
+        name=<span class="str">"databricks-dbrx-instruct"</span>,
+        messages=[
+            {<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: <span class="fn">f</span><span class="str">"Answer using this context:\n{context}"</span>},
+            {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: user_question}
+        ],
+        max_tokens=<span class="num">512</span>,
+    )
+    <span class="kw">return</span> response.choices[<span class="num">0</span>].message.content</pre>
+      </div>
+
+      <h2 id="ai-models">Available Foundation Models</h2>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Model Name</th><th>Endpoint ID</th><th>Best For</th></tr></thead><tbody>
+        <tr><td>DBRX Instruct</td><td><code>databricks-dbrx-instruct</code></td><td>General reasoning, code, data analysis</td></tr>
+        <tr><td>Llama 3.1 70B</td><td><code>databricks-meta-llama-3-1-70b-instruct</code></td><td>Chat, long-context tasks, multilingual</td></tr>
+        <tr><td>Mistral 7B</td><td><code>databricks-mistral-7b-instruct</code></td><td>Fast responses, low latency</td></tr>
+        <tr><td>BGE Embeddings</td><td><code>databricks-bge-large-en</code></td><td>Semantic search, RAG, similarity</td></tr>
+      </tbody></table></div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-ai-serving"></div>
+    </article>
+
+    <!-- PAGE: rest-api -->
+    <article class="doc-page" id="page-rest-api">
+      <div class="breadcrumb"><span>Develop</span><span class="breadcrumb-sep">/</span><span>REST API Apps</span></div>
+      <h1>REST API Apps</h1>
+      <p class="lead">Build HTTP APIs on Databricks Apps with FastAPI — with automatic TLS, auth, and scaling.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>8 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="rest-minimal">Minimal FastAPI App</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, Depends, HTTPException
+<span class="kw">from</span> databricks.sdk <span class="kw">import</span> WorkspaceClient
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
+<span class="kw">from</span> typing <span class="kw">import</span> Annotated
+<span class="kw">import</span> os
+
+app = <span class="fn">FastAPI</span>(title=<span class="str">"My Data API"</span>, version=<span class="str">"1.0.0"</span>)
+
+<span class="kw">def</span> <span class="fn">get_workspace_client</span>() -> WorkspaceClient:
+    <span class="kw">return</span> <span class="fn">WorkspaceClient</span>()
+
+WClient = Annotated[WorkspaceClient, <span class="fn">Depends</span>(get_workspace_client)]
+
+<span class="dec">@app.get</span>(<span class="str">"/health"</span>)
+<span class="kw">def</span> <span class="fn">health</span>():
+    <span class="kw">return</span> {<span class="str">"status"</span>: <span class="str">"ok"</span>}
+
+<span class="dec">@app.get</span>(<span class="str">"/user"</span>)
+<span class="kw">def</span> <span class="fn">get_current_user</span>(w: WClient):
+    me = w.current_user.<span class="fn">me</span>()
+    <span class="kw">return</span> {<span class="str">"name"</span>: me.display_name, <span class="str">"email"</span>: me.user_name}
+
+<span class="kw">class</span> <span class="fn">QueryRequest</span>(BaseModel):
+    sql: <span class="fn">str</span>
+    limit: <span class="fn">int</span> = <span class="num">100</span>
+
+<span class="dec">@app.post</span>(<span class="str">"/query"</span>)
+<span class="kw">def</span> <span class="fn">run_query</span>(req: QueryRequest, w: WClient):
+    <span class="cmt"># Execute SQL via the SQL connector and return results</span>
+    rows = []  <span class="cmt"># ... execute and collect rows</span>
+    <span class="kw">return</span> {<span class="str">"rows"</span>: rows, <span class="str">"count"</span>: <span class="fn">len</span>(rows)}</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">command</span>: [<span class="y-val">"uvicorn"</span>, <span class="y-val">"app:app"</span>, <span class="y-val">"--host"</span>, <span class="y-val">"0.0.0.0"</span>, <span class="y-val">"--port"</span>, <span class="y-val">"8080"</span>]</pre>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Tip</div>
+        FastAPI auto-generates interactive OpenAPI docs at <code>/docs</code> and a machine-readable schema at <code>/openapi.json</code>. These are accessible on your deployed app URL.
+      </div>
+
+      <h2 id="rest-auth-headers">Authentication Middleware</h2>
+      <p>Databricks Apps injects the authenticated user's identity into request headers. You can extract this in a FastAPI dependency to identify the caller:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">from</span> fastapi <span class="kw">import</span> Request, Header
+<span class="kw">from</span> typing <span class="kw">import</span> Optional
+
+<span class="kw">async def</span> <span class="fn">get_current_user_email</span>(
+    x_forwarded_user: Optional[<span class="fn">str</span>] = <span class="fn">Header</span>(<span class="kw">None</span>)
+) -> <span class="fn">str</span>:
+    <span class="kw">if not</span> x_forwarded_user:
+        <span class="kw">raise</span> <span class="fn">HTTPException</span>(status_code=<span class="num">401</span>, detail=<span class="str">"Not authenticated"</span>)
+    <span class="kw">return</span> x_forwarded_user
+
+<span class="dec">@app.get</span>(<span class="str">"/profile"</span>)
+<span class="kw">async def</span> <span class="fn">profile</span>(user_email: <span class="fn">str</span> = <span class="fn">Depends</span>(get_current_user_email)):
+    <span class="kw">return</span> {<span class="str">"email"</span>: user_email}</pre>
+      </div>
+
+      <h2 id="rest-streaming">Streaming Responses</h2>
+      <p>Use <code>StreamingResponse</code> to stream large results or LLM output without buffering:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">from</span> fastapi.responses <span class="kw">import</span> StreamingResponse
+<span class="kw">import</span> json
+
+<span class="dec">@app.post</span>(<span class="str">"/chat/stream"</span>)
+<span class="kw">async def</span> <span class="fn">chat_stream</span>(req: QueryRequest, w: WClient):
+    <span class="kw">async def</span> <span class="fn">generate</span>():
+        stream = w.serving_endpoints.<span class="fn">query</span>(
+            name=<span class="str">"databricks-dbrx-instruct"</span>,
+            messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: req.sql}],
+            stream=<span class="kw">True</span>,
+        )
+        <span class="kw">for</span> chunk <span class="kw">in</span> stream:
+            <span class="kw">if</span> chunk.choices <span class="kw">and</span> chunk.choices[<span class="num">0</span>].delta.content:
+                <span class="kw">yield</span> <span class="fn">f</span><span class="str">"data: {json.dumps({'text': chunk.choices[0].delta.content})}\n\n"</span>
+    <span class="kw">return</span> <span class="fn">StreamingResponse</span>(<span class="fn">generate</span>(), media_type=<span class="str">"text/event-stream"</span>)</pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-rest-api"></div>
+    </article>
+
+    <!-- PAGE: local-dev -->
+    <article class="doc-page" id="page-local-dev">
+      <div class="breadcrumb"><span>Develop</span><span class="breadcrumb-sep">/</span><span>Local Development</span></div>
+      <h1>Local Development</h1>
+      <p class="lead">Develop and iterate on your app locally before deploying — with your real Databricks workspace credentials injected automatically.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>6 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="ld-start">Start the Local Server</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># From your app directory</span>
+databricks apps run local
+
+<span class="cmt"># With hot-reload (recommended during development)</span>
+databricks apps run local --reload
+
+<span class="cmt"># On a custom port</span>
+databricks apps run local --port 3000</pre>
+      </div>
+
+      <h2 id="ld-injected">What Gets Injected</h2>
+      <p>The CLI automatically injects your configured credentials and workspace info as environment variables:</p>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Variable</th><th>Description</th></tr></thead><tbody>
+        <tr><td><code>DATABRICKS_HOST</code></td><td>Your workspace URL (e.g. <code>https://acme.azuredatabricks.net</code>)</td></tr>
+        <tr><td><code>DATABRICKS_TOKEN</code></td><td>Your PAT or OAuth token from the configured profile</td></tr>
+        <tr><td><code>DATABRICKS_CURRENT_USER</code></td><td>Your email address</td></tr>
+        <tr><td><code>APP_ENV</code></td><td>Set to <code>local</code> — use this to toggle local vs. production behavior</td></tr>
+        <tr><td><em>All env vars from app.yml</em></td><td>Literal values and resolved secrets are injected as configured</td></tr>
+      </tbody></table></div>
+
+      <h2 id="ld-env-file">Using a .env Override</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">.env.local</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># .env.local — never commit this file!</span>
+LOG_LEVEL=debug
+FEATURE_FLAG_BETA=true</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks apps run local --env-file .env.local</pre>
+      </div>
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Warning</div>
+        Add <code>.env.local</code> to your <code>.gitignore</code>. Never commit files containing real secrets or credentials.
+      </div>
+
+      <h2 id="ld-vscode">VS Code Integration</h2>
+      <p>For breakpoint debugging, add a launch configuration that uses the <code>databricks apps run local</code> command as a pre-launch task:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">.vscode/launch.json</span><span class="cbh-lang">JSON</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>{
+  <span class="y-key">"version"</span>: <span class="str">"0.2.0"</span>,
+  <span class="y-key">"configurations"</span>: [{
+    <span class="y-key">"name"</span>: <span class="str">"Databricks App (local)"</span>,
+    <span class="y-key">"type"</span>: <span class="str">"python"</span>,
+    <span class="y-key">"request"</span>: <span class="str">"launch"</span>,
+    <span class="y-key">"module"</span>: <span class="str">"streamlit"</span>,
+    <span class="y-key">"args"</span>: [<span class="str">"run"</span>, <span class="str">"app.py"</span>, <span class="str">"--server.port"</span>, <span class="str">"8080"</span>],
+    <span class="y-key">"envFile"</span>: <span class="str">"${workspaceFolder}/.env.local"</span>,
+    <span class="y-key">"justMyCode"</span>: <span class="kw">true</span>
+  }]
+}</pre>
+      </div>
+
+      <h2 id="ld-checklist">Testing Before Deploy</h2>
+      <ul>
+        <li>Verify auth works — <code>WorkspaceClient().current_user.me()</code> should return your profile</li>
+        <li>Test with different user roles by temporarily impersonating a service principal</li>
+        <li>Check that all resource access (warehouses, models) resolves correctly</li>
+        <li>Review logs in the terminal for any warnings or errors</li>
+        <li>Test edge cases: empty query results, API errors, large datasets</li>
+      </ul>
+
+      <hr class="doc-divider">
+      <div id="prev-next-local-dev"></div>
+    </article>
+
+    <!-- PAGE: deployment -->
+    <article class="doc-page" id="page-deployment">
+      <div class="breadcrumb"><span>Deploy</span><span class="breadcrumb-sep">/</span><span>Deployment Guide</span></div>
+      <h1>Deployment Guide</h1>
+      <p class="lead">Deploy your app with a single command and get a stable HTTPS URL immediately.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>7 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="dep-basic">Basic Deploy</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks apps deploy --name my-app --watch</pre>
+      </div>
+
+      <h2 id="dep-what-happens">What Happens During Deploy</h2>
+      <ol>
+        <li><strong>Bundle:</strong> The CLI packages your source directory, respecting <code>.databricksignore</code></li>
+        <li><strong>Upload:</strong> Bundle is uploaded to the workspace file system (DBFS/Volumes)</li>
+        <li><strong>Rollback target:</strong> Previous deployment is preserved as a rollback target</li>
+        <li><strong>Compute:</strong> New serverless compute is provisioned (typically &lt;30s)</li>
+        <li><strong>Start:</strong> App process starts using your <code>command</code> from <code>app.yml</code></li>
+        <li><strong>Health check:</strong> Platform polls the app's health endpoint until it responds 200</li>
+        <li><strong>Traffic cut:</strong> Incoming traffic is switched to the new deployment</li>
+        <li><strong>Cleanup:</strong> Old compute scales down to save resources</li>
+      </ol>
+
+      <h2 id="dep-rollback">Rollback</h2>
+      <p>If a deployment causes issues, roll back to the previous version instantly:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># List all deployments with their IDs and timestamps</span>
+databricks apps deployments list --name my-app
+
+<span class="cmt"># Roll back to a specific deployment</span>
+databricks apps deployments rollback \
+  --name my-app \
+  --deployment-id d-abc123</pre>
+      </div>
+
+      <h2 id="dep-envs">Multiple Environments</h2>
+      <p>Use separate app names per environment. A common pattern is to use branches in your CI/CD pipeline to target the right app:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># Deploy to staging</span>
+databricks apps deploy \
+  --name my-app-staging \
+  --var warehouse_id=$STAGING_WAREHOUSE_ID \
+  --watch
+
+<span class="cmt"># Promote to production</span>
+databricks apps deploy \
+  --name my-app-prod \
+  --var warehouse_id=$PROD_WAREHOUSE_ID \
+  --watch</pre>
+      </div>
+
+      <h2 id="dep-ignore">Ignoring Files</h2>
+      <p>Create a <code>.databricksignore</code> file in your project root to exclude files from the uploaded bundle. Same syntax as <code>.gitignore</code>:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">.databricksignore</span><span class="cbh-lang">Text</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>__pycache__/
+*.pyc
+.env*
+tests/
+.git/
+node_modules/
+*.ipynb
+.DS_Store</pre>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Tip</div>
+        Keep your bundle small — upload times are proportional to bundle size. Exclude test fixtures, notebooks, and any large data files from the bundle.
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-deployment"></div>
+    </article>
+
+    <!-- PAGE: permissions -->
+    <article class="doc-page" id="page-permissions">
+      <div class="breadcrumb"><span>Deploy</span><span class="breadcrumb-sep">/</span><span>Permissions &amp; Access</span></div>
+      <h1>Permissions &amp; Access</h1>
+      <p class="lead">Control who can view, use, and manage your apps using Databricks workspace permission levels.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>5 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="perm-levels">Permission Levels</h2>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Level</th><th>View App</th><th>Use App</th><th>Deploy</th><th>Delete</th><th>Manage Perms</th></tr></thead><tbody>
+        <tr><td><code>CAN_VIEW</code></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td><td>✗</td></tr>
+        <tr><td><code>CAN_USE</code></td><td>✓</td><td>✓</td><td>✗</td><td>✗</td><td>✗</td></tr>
+        <tr><td><code>CAN_RUN</code></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
+        <tr><td><code>CAN_MANAGE</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      </tbody></table></div>
+
+      <h2 id="perm-cli">Set Permissions via CLI</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># Grant a user access</span>
+databricks apps permissions set \
+  --name my-app \
+  --user alice@company.com \
+  --level CAN_USE
+
+<span class="cmt"># Grant a group access</span>
+databricks apps permissions set \
+  --name my-app \
+  --group <span class="str">"data-analysts"</span> \
+  --level CAN_USE
+
+<span class="cmt"># Grant a service principal deploy access</span>
+databricks apps permissions set \
+  --name my-app \
+  --service-principal-name deploy-bot \
+  --level CAN_MANAGE
+
+<span class="cmt"># List current permissions</span>
+databricks apps permissions list --name my-app</pre>
+      </div>
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ Note</div>
+        The app creator is automatically granted <code>CAN_MANAGE</code>. Workspace administrators always have full access to all apps regardless of explicit permissions.
+      </div>
+
+      <h2 id="perm-app-yml">Permissions in app.yml</h2>
+      <p>Default permissions can be declared in <code>app.yml</code> and are applied on first deploy. This lets you version-control your access control alongside your code:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">permissions</span>:
+  - <span class="y-key">level</span>: <span class="y-val">CAN_USE</span>
+    <span class="y-key">group_name</span>: <span class="y-val">data-analysts</span>
+  - <span class="y-key">level</span>: <span class="y-val">CAN_VIEW</span>
+    <span class="y-key">group_name</span>: <span class="y-val">all-employees</span>
+  - <span class="y-key">level</span>: <span class="y-val">CAN_MANAGE</span>
+    <span class="y-key">service_principal_name</span>: <span class="y-val">deploy-bot</span></pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-permissions"></div>
+    </article>
+
+    <!-- PAGE: cicd -->
+    <article class="doc-page" id="page-cicd">
+      <div class="breadcrumb"><span>Deploy</span><span class="breadcrumb-sep">/</span><span>CI/CD Integration</span></div>
+      <h1>CI/CD Integration</h1>
+      <p class="lead">Automate deployments on every merge to main using GitHub Actions or any CI/CD platform.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>8 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="cicd-gha">GitHub Actions Workflow</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">.github/workflows/deploy.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">name</span>: <span class="y-val">Deploy to Databricks</span>
+
+<span class="y-key">on</span>:
+  <span class="y-key">push</span>:
+    <span class="y-key">branches</span>: [<span class="y-val">main</span>]
+  <span class="y-key">pull_request</span>:
+    <span class="y-key">branches</span>: [<span class="y-val">main</span>]
+
+<span class="y-key">jobs</span>:
+  <span class="y-key">test</span>:
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">steps</span>:
+      - <span class="y-key">uses</span>: <span class="y-val">actions/checkout@v4</span>
+      - <span class="y-key">uses</span>: <span class="y-val">actions/setup-python@v5</span>
+        <span class="y-key">with</span>:
+          <span class="y-key">python-version</span>: <span class="y-val">"3.11"</span>
+      - <span class="y-key">run</span>: <span class="y-val">pip install -r requirements.txt pytest</span>
+      - <span class="y-key">run</span>: <span class="y-val">pytest tests/</span>
+
+  <span class="y-key">deploy</span>:
+    <span class="y-key">needs</span>: <span class="y-val">test</span>
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">if</span>: <span class="y-val">github.ref == 'refs/heads/main'</span>
+    <span class="y-key">environment</span>: <span class="y-val">production</span>
+    <span class="y-key">steps</span>:
+      - <span class="y-key">uses</span>: <span class="y-val">actions/checkout@v4</span>
+
+      - <span class="y-key">name</span>: <span class="y-val">Setup Databricks CLI</span>
+        <span class="y-key">uses</span>: <span class="y-val">databricks/setup-cli@main</span>
+
+      - <span class="y-key">name</span>: <span class="y-val">Deploy app</span>
+        <span class="y-key">env</span>:
+          <span class="y-key">DATABRICKS_HOST</span>: <span class="y-val">${{ secrets.DATABRICKS_HOST }}</span>
+          <span class="y-key">DATABRICKS_TOKEN</span>: <span class="y-val">${{ secrets.DATABRICKS_TOKEN }}</span>
+        <span class="y-key">run</span>: |
+          databricks apps deploy \
+            --name $<span class="y-val">{{ vars.APP_NAME }}</span> \
+            --watch</pre>
+      </div>
+
+      <h2 id="cicd-secrets">Required Secrets</h2>
+      <div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Secret Name</th><th>Description</th><th>Where to Find</th></tr></thead><tbody>
+        <tr><td><code>DATABRICKS_HOST</code></td><td>Workspace URL (e.g. <code>https://acme.azuredatabricks.net</code>)</td><td>Workspace URL bar</td></tr>
+        <tr><td><code>DATABRICKS_TOKEN</code></td><td>Service principal PAT — not a personal token</td><td>Settings → Service Principals → Tokens</td></tr>
+      </tbody></table></div>
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Tip</div>
+        Use a dedicated service principal for CI/CD with only <code>CAN_MANAGE</code> on the specific app. Never use a personal access token in automated pipelines.
+      </div>
+
+      <h2 id="cicd-gitlab">GitLab CI</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">.gitlab-ci.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">stages</span>: [test, deploy]
+
+<span class="y-key">test</span>:
+  <span class="y-key">stage</span>: <span class="y-val">test</span>
+  <span class="y-key">image</span>: <span class="y-val">python:3.11</span>
+  <span class="y-key">script</span>:
+    - pip install -r requirements.txt pytest
+    - pytest tests/
+
+<span class="y-key">deploy</span>:
+  <span class="y-key">stage</span>: <span class="y-val">deploy</span>
+  <span class="y-key">image</span>: <span class="y-val">python:3.11</span>
+  <span class="y-key">only</span>: [<span class="y-val">main</span>]
+  <span class="y-key">script</span>:
+    - pip install databricks-cli
+    - databricks apps deploy --name $APP_NAME --watch
+  <span class="y-key">variables</span>:
+    <span class="y-key">DATABRICKS_HOST</span>: <span class="y-val">$DATABRICKS_HOST</span>
+    <span class="y-key">DATABRICKS_TOKEN</span>: <span class="y-val">$DATABRICKS_TOKEN</span></pre>
+      </div>
+
+      <h2 id="cicd-strategy">Branch Strategy</h2>
+      <ul>
+        <li><strong><code>main</code></strong> — triggers deploy to production app (<code>my-app-prod</code>)</li>
+        <li><strong><code>staging</code></strong> — triggers deploy to staging app (<code>my-app-staging</code>)</li>
+        <li><strong>Pull requests</strong> — run tests only, no deployment</li>
+        <li><strong>Feature branches</strong> — run tests only</li>
+      </ul>
+
+      <hr class="doc-divider">
+      <div id="prev-next-cicd"></div>
+    </article>
+
+    <!-- PAGE: monitoring -->
+    <article class="doc-page" id="page-monitoring">
+      <div class="breadcrumb"><span>Deploy</span><span class="breadcrumb-sep">/</span><span>Monitoring &amp; Logs</span></div>
+      <h1>Monitoring &amp; Logs</h1>
+      <p class="lead">Debug issues and monitor performance directly from the CLI or Databricks workspace UI.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>6 min read</div>
+      <hr class="doc-divider">
+
+      <h2 id="mon-logs">Stream Live Logs</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt"># Follow all logs in real time</span>
+databricks apps logs --name my-app --tail
+
+<span class="cmt"># Filter to errors only</span>
+databricks apps logs --name my-app --tail --level error
+
+<span class="cmt"># Last hour of logs</span>
+databricks apps logs --name my-app --since 1h
+
+<span class="cmt"># Export 24 hours of logs to file</span>
+databricks apps logs --name my-app --since 24h &gt; app.log</pre>
+      </div>
+
+      <h2 id="mon-format">Log Format</h2>
+      <p>Logs are structured JSON with consistent fields, making them easy to filter and parse:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">example log line</span><span class="cbh-lang">JSON</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>{
+  <span class="y-key">"timestamp"</span>: <span class="str">"2025-01-15T10:23:45.123Z"</span>,
+  <span class="y-key">"level"</span>: <span class="str">"info"</span>,
+  <span class="y-key">"message"</span>: <span class="str">"GET /api/metrics 200 45ms"</span>,
+  <span class="y-key">"request_id"</span>: <span class="str">"req-abc123"</span>,
+  <span class="y-key">"user"</span>: <span class="str">"alice@company.com"</span>,
+  <span class="y-key">"duration_ms"</span>: <span class="num">45</span>
+}</pre>
+      </div>
+
+      <h2 id="mon-metrics">System Metrics</h2>
+      <p>The following metrics are available in the Databricks workspace UI under Apps → Monitoring:</p>
+      <ul>
+        <li><strong>Request count and rate</strong> — total requests and requests per second</li>
+        <li><strong>P50/P95/P99 latency</strong> — response time percentiles over rolling windows</li>
+        <li><strong>Error rate</strong> — percentage of 4xx and 5xx responses</li>
+        <li><strong>Memory usage</strong> — current and peak memory consumption</li>
+        <li><strong>Cold start count</strong> — number of times the serverless instance was initialized from cold</li>
+      </ul>
+
+      <h2 id="mon-alerts">Setting Up Alerts</h2>
+      <p>Configure automated alerts to notify your team when error rates spike or latency degrades:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">terminal</span><span class="cbh-lang">Shell</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>databricks apps alerts create \
+  --name my-app \
+  --condition <span class="str">"error_rate &gt; 0.05"</span> \
+  --destination-id abc123 \
+  --severity high</pre>
+      </div>
+
+      <h2 id="mon-audit">Audit Logs</h2>
+      <p>All app access events are automatically recorded to Unity Catalog audit logs. This provides a complete, immutable record of who accessed your app and when — ideal for compliance and security reviews.</p>
+      <p>Audit events include: app opened, deployment created, permissions changed, and app deleted. Query them via the Unity Catalog system tables:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">SQL</span><span class="cbh-lang">SQL</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">SELECT</span> event_time, user_identity, action_name, request_params
+<span class="kw">FROM</span> system.access.audit
+<span class="kw">WHERE</span> service_name = <span class="str">'apps'</span>
+  <span class="kw">AND</span> workspace_id = <span class="fn">current_workspace_id</span>()
+  <span class="kw">AND</span> event_time &gt;= <span class="fn">dateadd</span>(<span class="str">'day'</span>, -<span class="num">7</span>, <span class="fn">current_timestamp</span>())
+<span class="kw">ORDER BY</span> event_time <span class="kw">DESC</span></pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-monitoring"></div>
+    </article>
+
+    <!-- PAGE: ex-dashboard -->
+    <article class="doc-page" id="page-ex-dashboard">
+      <div class="breadcrumb"><span>Examples</span><span class="breadcrumb-sep">/</span><span>Analytics Dashboard</span></div>
+      <h1>Example: Analytics Dashboard</h1>
+      <p class="lead">A real-time sales dashboard built with Streamlit, Delta Lake, and Plotly.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>7 min read</div>
+      <hr class="doc-divider">
+
+      <p>This example shows a production-ready dashboard with sidebar filters, KPI cards, a line chart, and a downloadable data table. Data is loaded from a Delta Lake table via the SQL connector with 5-minute caching.</p>
+
+      <h2 id="dash-app">app.py</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">import</span> streamlit <span class="kw">as</span> st
+<span class="kw">import</span> plotly.express <span class="kw">as</span> px
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> databricks <span class="kw">import</span> sql
+<span class="kw">import</span> os
+<span class="kw">from</span> datetime <span class="kw">import</span> date, timedelta
+
+st.<span class="fn">set_page_config</span>(page_title=<span class="str">"Sales Dashboard"</span>, layout=<span class="str">"wide"</span>)
+
+<span class="cmt"># ── Sidebar filters ─────────────────────────────────</span>
+<span class="kw">with</span> st.<span class="fn">sidebar</span>:
+    st.<span class="fn">header</span>(<span class="str">"Filters"</span>)
+    date_range = st.<span class="fn">date_input</span>(
+        <span class="str">"Date range"</span>,
+        value=(date.<span class="fn">today</span>() - <span class="fn">timedelta</span>(days=<span class="num">30</span>), date.<span class="fn">today</span>())
+    )
+    regions = st.<span class="fn">multiselect</span>(
+        <span class="str">"Regions"</span>,
+        [<span class="str">"North"</span>, <span class="str">"South"</span>, <span class="str">"East"</span>, <span class="str">"West"</span>],
+        default=[<span class="str">"North"</span>, <span class="str">"South"</span>, <span class="str">"East"</span>, <span class="str">"West"</span>]
+    )
+
+<span class="cmt"># ── Data loading ─────────────────────────────────────</span>
+<span class="dec">@st.cache_data</span>(ttl=<span class="num">300</span>)
+<span class="kw">def</span> <span class="fn">load_data</span>(start: <span class="fn">str</span>, end: <span class="fn">str</span>, regions: <span class="fn">tuple</span>) -> pd.DataFrame:
+    region_clause = <span class="str">", "</span>.<span class="fn">join</span>(<span class="fn">f</span><span class="str">"'{r}'"</span> <span class="kw">for</span> r <span class="kw">in</span> regions)
+    <span class="kw">with</span> sql.<span class="fn">connect</span>(
+        server_hostname=os.environ[<span class="str">"DATABRICKS_HOST"</span>],
+        http_path=os.environ[<span class="str">"DATABRICKS_SQL_PATH"</span>],
+        access_token=os.environ[<span class="str">"DATABRICKS_TOKEN"</span>]
+    ) <span class="kw">as</span> conn:
+        <span class="kw">with</span> conn.<span class="fn">cursor</span>() <span class="kw">as</span> cur:
+            cur.<span class="fn">execute</span>(<span class="fn">f</span><span class="str">"""
+                SELECT date, region, SUM(revenue) as revenue,
+                       COUNT(*) as orders
+                FROM catalog.sales.daily_summary
+                WHERE date BETWEEN '{start}' AND '{end}'
+                  AND region IN ({region_clause})
+                GROUP BY date, region
+                ORDER BY date
+            """</span>)
+            <span class="kw">return</span> cur.<span class="fn">fetchall_arrow</span>().<span class="fn">to_pandas</span>()
+
+df = <span class="fn">load_data</span>(
+    <span class="fn">str</span>(date_range[<span class="num">0</span>]), <span class="fn">str</span>(date_range[<span class="num">1</span>]), <span class="fn">tuple</span>(regions)
+)
+
+<span class="cmt"># ── KPIs ─────────────────────────────────────────────</span>
+total_rev = df[<span class="str">"revenue"</span>].<span class="fn">sum</span>()
+total_orders = df[<span class="str">"orders"</span>].<span class="fn">sum</span>()
+
+col1, col2, col3 = st.<span class="fn">columns</span>(<span class="num">3</span>)
+col1.<span class="fn">metric</span>(<span class="str">"Total Revenue"</span>, <span class="fn">f</span><span class="str">"${total_rev:,.0f}"</span>)
+col2.<span class="fn">metric</span>(<span class="str">"Total Orders"</span>, <span class="fn">f</span><span class="str">"{total_orders:,}"</span>)
+col3.<span class="fn">metric</span>(<span class="str">"Avg Order Value"</span>, <span class="fn">f</span><span class="str">"${total_rev/max(total_orders,1):,.2f}"</span>)
+
+<span class="cmt"># ── Chart ─────────────────────────────────────────────</span>
+fig = px.<span class="fn">line</span>(df, x=<span class="str">"date"</span>, y=<span class="str">"revenue"</span>, color=<span class="str">"region"</span>,
+              title=<span class="str">"Revenue by Region"</span>)
+fig.<span class="fn">update_layout</span>(paper_bgcolor=<span class="str">"rgba(0,0,0,0)"</span>,
+                  plot_bgcolor=<span class="str">"rgba(0,0,0,0)"</span>,
+                  font_color=<span class="str">"#8888A0"</span>)
+st.<span class="fn">plotly_chart</span>(fig, use_container_width=<span class="kw">True</span>)
+
+<span class="cmt"># ── Data table with download ──────────────────────────</span>
+st.<span class="fn">subheader</span>(<span class="str">"Raw Data"</span>)
+st.<span class="fn">dataframe</span>(df, use_container_width=<span class="kw">True</span>)
+st.<span class="fn">download_button</span>(
+    label=<span class="str">"Download CSV"</span>,
+    data=df.<span class="fn">to_csv</span>(index=<span class="kw">False</span>),
+    file_name=<span class="str">"sales_data.csv"</span>,
+    mime=<span class="str">"text/csv"</span>
+)</pre>
+      </div>
+
+      <h2 id="dash-config">Configuration Files</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">description</span>: <span class="y-val">"Real-time sales dashboard"</span>
+<span class="y-key">command</span>: [<span class="y-val">"python"</span>, <span class="y-val">"-m"</span>, <span class="y-val">"streamlit"</span>, <span class="y-val">"run"</span>, <span class="y-val">"app.py"</span>,
+          <span class="y-val">"--server.port"</span>, <span class="y-val">"8080"</span>, <span class="y-val">"--server.address"</span>, <span class="y-val">"0.0.0.0"</span>]
+<span class="y-key">env</span>:
+  - <span class="y-key">name</span>: <span class="y-val">DATABRICKS_SQL_PATH</span>
+    <span class="y-key">value</span>: <span class="y-val">"${var.sql_http_path}"</span>
+<span class="y-key">resources</span>:
+  - <span class="y-key">name</span>: <span class="y-val">sales-warehouse</span>
+    <span class="y-key">type</span>: <span class="y-val">SQL_WAREHOUSE</span>
+    <span class="y-key">id</span>: <span class="y-val">"${var.warehouse_id}"</span>
+<span class="y-key">permissions</span>:
+  - <span class="y-key">level</span>: <span class="y-val">CAN_USE</span>
+    <span class="y-key">group_name</span>: <span class="y-val">sales-team</span></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">requirements.txt</span><span class="cbh-lang">Text</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>streamlit&gt;=<span class="num">1.28</span>.<span class="num">0</span>
+plotly&gt;=<span class="num">5.18</span>.<span class="num">0</span>
+pandas&gt;=<span class="num">2.0</span>.<span class="num">0</span>
+databricks-sql-connector&gt;=<span class="num">3.0</span>.<span class="num">0</span></pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-ex-dashboard"></div>
+    </article>
+
+    <!-- PAGE: ex-chatbot -->
+    <article class="doc-page" id="page-ex-chatbot">
+      <div class="breadcrumb"><span>Examples</span><span class="breadcrumb-sep">/</span><span>AI Chatbot</span></div>
+      <h1>Example: AI Chatbot</h1>
+      <p class="lead">A streaming chat interface powered by Databricks Foundation Models with conversation history.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>6 min read</div>
+      <hr class="doc-divider">
+
+      <p>This example demonstrates a full-featured chat interface with streaming token generation, persistent conversation history within a session, and a system prompt that configures the assistant's persona.</p>
+
+      <h2 id="chat-app">app.py</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">import</span> streamlit <span class="kw">as</span> st
+<span class="kw">from</span> databricks.sdk <span class="kw">import</span> WorkspaceClient
+<span class="kw">from</span> databricks.sdk.service.serving <span class="kw">import</span> (
+    ChatMessage, ChatMessageRole
+)
+
+st.<span class="fn">set_page_config</span>(page_title=<span class="str">"Data Assistant"</span>, page_icon=<span class="str">"🤖"</span>)
+st.<span class="fn">title</span>(<span class="str">"Data Assistant 🤖"</span>)
+st.<span class="fn">caption</span>(<span class="str">"Powered by Databricks Foundation Models"</span>)
+
+w = <span class="fn">WorkspaceClient</span>()
+
+<span class="kw">if</span> <span class="str">"messages"</span> <span class="kw">not in</span> st.session_state:
+    st.session_state.messages = [
+        {
+            <span class="str">"role"</span>: <span class="str">"system"</span>,
+            <span class="str">"content"</span>: (
+                <span class="str">"You are a helpful data analyst assistant. "</span>
+                <span class="str">"You help users understand their Databricks data."</span>
+            )
+        }
+    ]
+
+<span class="cmt"># Render chat history</span>
+<span class="kw">for</span> msg <span class="kw">in</span> st.session_state.messages:
+    <span class="kw">if</span> msg[<span class="str">"role"</span>] != <span class="str">"system"</span>:
+        <span class="kw">with</span> st.<span class="fn">chat_message</span>(msg[<span class="str">"role"</span>]):
+            st.<span class="fn">write</span>(msg[<span class="str">"content"</span>])
+
+<span class="kw">if</span> prompt := st.<span class="fn">chat_input</span>(<span class="str">"Ask about your data..."</span>):
+    st.session_state.messages.<span class="fn">append</span>(
+        {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}
+    )
+    <span class="kw">with</span> st.<span class="fn">chat_message</span>(<span class="str">"user"</span>):
+        st.<span class="fn">write</span>(prompt)
+
+    <span class="kw">with</span> st.<span class="fn">chat_message</span>(<span class="str">"assistant"</span>):
+        chat_messages = [
+            <span class="fn">ChatMessage</span>(
+                role=<span class="fn">ChatMessageRole</span>(m[<span class="str">"role"</span>]),
+                content=m[<span class="str">"content"</span>]
+            )
+            <span class="kw">for</span> m <span class="kw">in</span> st.session_state.messages
+        ]
+        response_text = <span class="str">""</span>
+        placeholder = st.<span class="fn">empty</span>()
+
+        <span class="kw">for</span> chunk <span class="kw">in</span> w.serving_endpoints.<span class="fn">query</span>(
+            name=<span class="str">"databricks-meta-llama-3-1-70b-instruct"</span>,
+            messages=chat_messages,
+            max_tokens=<span class="num">1024</span>,
+            stream=<span class="kw">True</span>,
+        ):
+            <span class="kw">if</span> chunk.choices <span class="kw">and</span> chunk.choices[<span class="num">0</span>].delta.content:
+                response_text += chunk.choices[<span class="num">0</span>].delta.content
+                placeholder.<span class="fn">write</span>(response_text + <span class="str">"▌"</span>)
+
+        placeholder.<span class="fn">write</span>(response_text)
+        st.session_state.messages.<span class="fn">append</span>(
+            {<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: response_text}
+        )</pre>
+      </div>
+
+      <h2 id="chat-config">Configuration</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">command</span>: [<span class="y-val">"python"</span>, <span class="y-val">"-m"</span>, <span class="y-val">"streamlit"</span>, <span class="y-val">"run"</span>, <span class="y-val">"app.py"</span>,
+          <span class="y-val">"--server.port"</span>, <span class="y-val">"8080"</span>, <span class="y-val">"--server.address"</span>, <span class="y-val">"0.0.0.0"</span>]
+<span class="y-key">resources</span>:
+  - <span class="y-key">name</span>: <span class="y-val">llm-endpoint</span>
+    <span class="y-key">type</span>: <span class="y-val">SERVING_ENDPOINT</span>
+    <span class="y-key">name</span>: <span class="y-val">databricks-meta-llama-3-1-70b-instruct</span></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">requirements.txt</span><span class="cbh-lang">Text</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>streamlit&gt;=<span class="num">1.28</span>.<span class="num">0</span>
+databricks-sdk&gt;=<span class="num">0.20</span>.<span class="num">0</span></pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-ex-chatbot"></div>
+    </article>
+
+    <!-- PAGE: ex-geo -->
+    <article class="doc-page" id="page-ex-geo">
+      <div class="breadcrumb"><span>Examples</span><span class="breadcrumb-sep">/</span><span>Geospatial Explorer</span></div>
+      <h1>Example: Geospatial Explorer</h1>
+      <p class="lead">Visualize spatial data from Delta Lake on an interactive map using Streamlit and pydeck.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>5 min read</div>
+      <hr class="doc-divider">
+
+      <p>This example loads geospatial records (latitude/longitude + attributes) from a Unity Catalog table and renders them as a pydeck scatter layer. The map auto-fits to the data extent and supports click-to-inspect functionality.</p>
+
+      <h2 id="geo-app">app.py</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">import</span> streamlit <span class="kw">as</span> st
+<span class="kw">import</span> pydeck <span class="kw">as</span> pdk
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> databricks <span class="kw">import</span> sql
+<span class="kw">import</span> os
+
+st.<span class="fn">set_page_config</span>(page_title=<span class="str">"Geospatial Explorer"</span>, layout=<span class="str">"wide"</span>)
+st.<span class="fn">title</span>(<span class="str">"Store Locations"</span>)
+
+<span class="dec">@st.cache_data</span>(ttl=<span class="num">600</span>)
+<span class="kw">def</span> <span class="fn">load_locations</span>() -> pd.DataFrame:
+    <span class="kw">with</span> sql.<span class="fn">connect</span>(
+        server_hostname=os.environ[<span class="str">"DATABRICKS_HOST"</span>],
+        http_path=os.environ[<span class="str">"DATABRICKS_SQL_PATH"</span>],
+        access_token=os.environ[<span class="str">"DATABRICKS_TOKEN"</span>]
+    ) <span class="kw">as</span> conn:
+        <span class="kw">with</span> conn.<span class="fn">cursor</span>() <span class="kw">as</span> cur:
+            cur.<span class="fn">execute</span>(<span class="str">"""
+                SELECT store_id, name, lat, lon,
+                       revenue_ytd, employee_count
+                FROM catalog.retail.store_locations
+                WHERE is_active = true
+            """</span>)
+            <span class="kw">return</span> cur.<span class="fn">fetchall_arrow</span>().<span class="fn">to_pandas</span>()
+
+df = <span class="fn">load_locations</span>()
+
+<span class="cmt"># Size circles by revenue</span>
+df[<span class="str">"radius"</span>] = (df[<span class="str">"revenue_ytd"</span>] / df[<span class="str">"revenue_ytd"</span>].<span class="fn">max</span>() * <span class="num">5000</span>).<span class="fn">clip</span>(<span class="num">500</span>)
+
+layer = pdk.<span class="fn">Layer</span>(
+    <span class="str">"ScatterplotLayer"</span>,
+    data=df,
+    get_position=[<span class="str">"lon"</span>, <span class="str">"lat"</span>],
+    get_radius=<span class="str">"radius"</span>,
+    get_fill_color=[<span class="num">255</span>, <span class="num">107</span>, <span class="num">53</span>, <span class="num">160</span>],
+    pickable=<span class="kw">True</span>,
+)
+
+view = pdk.<span class="fn">data_utils</span>.<span class="fn">compute_view</span>(df[[<span class="str">"lon"</span>, <span class="str">"lat"</span>]])
+view.pitch = <span class="num">0</span>
+
+st.<span class="fn">pydeck_chart</span>(pdk.<span class="fn">Deck</span>(
+    layers=[layer],
+    initial_view_state=view,
+    tooltip={<span class="str">"text"</span>: <span class="str">"{name}\nRevenue YTD: ${revenue_ytd:,}"</span>},
+    map_style=<span class="str">"mapbox://styles/mapbox/dark-v10"</span>,
+))</pre>
+      </div>
+
+      <h2 id="geo-config">Configuration</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">requirements.txt</span><span class="cbh-lang">Text</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>streamlit&gt;=<span class="num">1.28</span>.<span class="num">0</span>
+pydeck&gt;=<span class="num">0.8</span>.<span class="num">0</span>
+pandas&gt;=<span class="num">2.0</span>.<span class="num">0</span>
+databricks-sql-connector&gt;=<span class="num">3.0</span>.<span class="num">0</span></pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-ex-geo"></div>
+    </article>
+
+    <!-- PAGE: ex-quality -->
+    <article class="doc-page" id="page-ex-quality">
+      <div class="breadcrumb"><span>Examples</span><span class="breadcrumb-sep">/</span><span>Data Quality Monitor</span></div>
+      <h1>Example: Data Quality Monitor</h1>
+      <p class="lead">A Dash app that surfaces Databricks Lakehouse Monitoring results with pass/fail scoring and drill-down inspection.</p>
+      <div class="reading-time"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>5 min read</div>
+      <hr class="doc-divider">
+
+      <p>This example uses Plotly Dash to display data quality scores from the Lakehouse Monitoring system tables. Tables are color-coded by quality tier (green/amber/red) and users can click any row to see per-column metric details.</p>
+
+      <h2 id="dq-app">app.py</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.py</span><span class="cbh-lang">Python</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">import</span> dash
+<span class="kw">from</span> dash <span class="kw">import</span> dcc, html, Input, Output, dash_table
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> databricks <span class="kw">import</span> sql
+<span class="kw">import</span> os
+
+app = dash.<span class="fn">Dash</span>(__name__)
+
+<span class="kw">def</span> <span class="fn">load_quality_scores</span>() -> pd.DataFrame:
+    <span class="kw">with</span> sql.<span class="fn">connect</span>(
+        server_hostname=os.environ[<span class="str">"DATABRICKS_HOST"</span>],
+        http_path=os.environ[<span class="str">"DATABRICKS_SQL_PATH"</span>],
+        access_token=os.environ[<span class="str">"DATABRICKS_TOKEN"</span>]
+    ) <span class="kw">as</span> conn:
+        <span class="kw">with</span> conn.<span class="fn">cursor</span>() <span class="kw">as</span> cur:
+            cur.<span class="fn">execute</span>(<span class="str">"""
+                SELECT table_name, schema_name, catalog_name,
+                       quality_score, failed_checks, total_checks,
+                       last_updated
+                FROM system.lhm.table_quality_scores
+                ORDER BY quality_score ASC
+            """</span>)
+            <span class="kw">return</span> cur.<span class="fn">fetchall_arrow</span>().<span class="fn">to_pandas</span>()
+
+<span class="kw">def</span> <span class="fn">score_to_color</span>(score: <span class="fn">float</span>) -> <span class="fn">str</span>:
+    <span class="kw">if</span> score &gt;= <span class="num">0.9</span>: <span class="kw">return</span> <span class="str">"#22C55E"</span>   <span class="cmt"># green</span>
+    <span class="kw">if</span> score &gt;= <span class="num">0.7</span>: <span class="kw">return</span> <span class="str">"#F59E0B"</span>   <span class="cmt"># amber</span>
+    <span class="kw">return</span> <span class="str">"#EF4444"</span>                       <span class="cmt"># red</span>
+
+df = <span class="fn">load_quality_scores</span>()
+df[<span class="str">"status"</span>] = df[<span class="str">"quality_score"</span>].<span class="fn">apply</span>(
+    <span class="kw">lambda</span> s: <span class="str">"✓ Pass"</span> <span class="kw">if</span> s &gt;= <span class="num">0.9</span>
+              <span class="kw">else</span> (<span class="str">"⚠ Warn"</span> <span class="kw">if</span> s &gt;= <span class="num">0.7</span> <span class="kw">else</span> <span class="str">"✗ Fail"</span>)
+)
+
+app.layout = html.<span class="fn">Div</span>([
+    html.<span class="fn">H1</span>(<span class="str">"Data Quality Monitor"</span>),
+    dash_table.<span class="fn">DataTable</span>(
+        id=<span class="str">"quality-table"</span>,
+        data=df.<span class="fn">to_dict</span>(<span class="str">"records"</span>),
+        columns=[
+            {<span class="str">"name"</span>: <span class="str">"Table"</span>, <span class="str">"id"</span>: <span class="str">"table_name"</span>},
+            {<span class="str">"name"</span>: <span class="str">"Schema"</span>, <span class="str">"id"</span>: <span class="str">"schema_name"</span>},
+            {<span class="str">"name"</span>: <span class="str">"Score"</span>, <span class="str">"id"</span>: <span class="str">"quality_score"</span>},
+            {<span class="str">"name"</span>: <span class="str">"Status"</span>, <span class="str">"id"</span>: <span class="str">"status"</span>},
+            {<span class="str">"name"</span>: <span class="str">"Failed"</span>, <span class="str">"id"</span>: <span class="str">"failed_checks"</span>},
+        ],
+        row_selectable=<span class="str">"single"</span>,
+        style_data_conditional=[
+            {
+                <span class="str">"if"</span>: {<span class="str">"filter_query"</span>: <span class="str">"{quality_score} >= 0.9"</span>},
+                <span class="str">"color"</span>: <span class="str">"#22C55E"</span>
+            },
+            {
+                <span class="str">"if"</span>: {<span class="str">"filter_query"</span>: <span class="str">"{quality_score} < 0.7"</span>},
+                <span class="str">"color"</span>: <span class="str">"#EF4444"</span>
+            }
+        ],
+    ),
+    html.<span class="fn">Div</span>(id=<span class="str">"drill-down"</span>)
+])
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    app.<span class="fn">run</span>(host=<span class="str">"0.0.0.0"</span>, port=<span class="num">8080</span>)</pre>
+      </div>
+
+      <h2 id="dq-config">Configuration</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">app.yml</span><span class="cbh-lang">YAML</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="y-key">command</span>: [<span class="y-val">"python"</span>, <span class="y-val">"app.py"</span>]</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="cbh-filename">requirements.txt</span><span class="cbh-lang">Text</span><button class="cbh-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre>dash&gt;=<span class="num">2.14</span>.<span class="num">0</span>
+pandas&gt;=<span class="num">2.0</span>.<span class="num">0</span>
+databricks-sql-connector&gt;=<span class="num">3.0</span>.<span class="num">0</span></pre>
+      </div>
+
+      <hr class="doc-divider">
+      <div id="prev-next-ex-quality"></div>
+    </article>
+
+  </main><!-- /main-content -->
+
+  <!-- RIGHT TOC -->
+  <aside id="toc-panel">
+    <div class="toc-heading">On this page</div>
+    <ul class="toc-list" id="toc-list"></ul>
+    <div class="toc-links">
+      <a href="#">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 10.5L10.5 2M10.5 2H5.5M10.5 2V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Edit this page
+      </a>
+      <a href="#">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 4.5v3M6.5 9h.01" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Report an issue
+      </a>
+    </div>
+  </aside>
+
+</div><!-- /app-layout -->
+
+<!-- SEARCH MODAL -->
+<div id="search-modal" role="dialog" aria-modal="true" aria-label="Search">
+  <div id="search-modal-inner">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="7.5" cy="7.5" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M12.5 12.5L16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Search documentation..." autocomplete="off" spellcheck="false">
+      <span class="search-esc" onclick="closeSearch()">Esc</span>
+    </div>
+    <div id="search-results"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// NAV DATA
+// ═══════════════════════════════════════════════════════════════
+const NAV_DATA = [
+  {
+    group: "Get Started",
+    items: [
+      { id: "first-app", label: "Your First App" },
+      { id: "cli",       label: "CLI Reference" },
+      { id: "auth",      label: "Authentication" },
+      { id: "app-yml",   label: "app.yml Reference" },
+    ]
+  },
+  {
+    group: "Develop",
+    items: [
+      { id: "python-sdk",     label: "Python SDK" },
+      { id: "querying-data",  label: "Querying Data" },
+      { id: "secrets",        label: "Secrets Management" },
+      { id: "ai-serving",     label: "AI & Model Serving" },
+      { id: "rest-api",       label: "REST API Apps" },
+      { id: "local-dev",      label: "Local Development" },
+    ]
+  },
+  {
+    group: "Deploy",
+    items: [
+      { id: "deployment",  label: "Deployment Guide" },
+      { id: "permissions", label: "Permissions & Access" },
+      { id: "cicd",        label: "CI/CD Integration" },
+      { id: "monitoring",  label: "Monitoring & Logs" },
+    ]
+  },
+  {
+    group: "Examples",
+    items: [
+      { id: "ex-dashboard", label: "Analytics Dashboard" },
+      { id: "ex-chatbot",   label: "AI Chatbot" },
+      { id: "ex-geo",       label: "Geospatial Explorer" },
+      { id: "ex-quality",   label: "Data Quality Monitor" },
+    ]
+  }
+];
+
+// Flat ordered list for prev/next
+const ALL_PAGES = NAV_DATA.flatMap(g => g.items);
+
+// ═══════════════════════════════════════════════════════════════
+// SEARCH INDEX
+// ═══════════════════════════════════════════════════════════════
+const SEARCH_INDEX = [
+  { id: "first-app", title: "Your First App", group: "Get Started",
+    excerpt: "Deploy a live, authenticated web app to Databricks in under 10 minutes. Install the CLI, create an app, write Streamlit code, and deploy.",
+    keywords: ["streamlit","deploy","first","quickstart","hello world","install","cli","run"] },
+  { id: "cli", title: "CLI Reference", group: "Get Started",
+    excerpt: "Complete reference for databricks apps subcommands: create, deploy, run local, delete, list, logs, permissions, open.",
+    keywords: ["cli","command line","databricks apps","create","deploy","logs","permissions","flags","reference"] },
+  { id: "auth", title: "Authentication", group: "Get Started",
+    excerpt: "Databricks Apps authenticates users via SSO automatically. No auth code required. Token injection, current user, service principals, OAuth.",
+    keywords: ["auth","authentication","sso","oauth","token","user","identity","service principal","okta","azure ad"] },
+  { id: "app-yml", title: "app.yml Reference", group: "Get Started",
+    excerpt: "The app.yml manifest defines command, env vars, resource declarations, permissions, and variable substitution.",
+    keywords: ["app.yml","manifest","command","env","resources","permissions","yaml","config","configuration","variables"] },
+  { id: "python-sdk", title: "Python SDK", group: "Develop",
+    excerpt: "Full workspace access with WorkspaceClient. Auto-authentication, current user, Unity Catalog tables, jobs, serving endpoints, Volumes.",
+    keywords: ["sdk","python","workspaceclient","jobs","tables","unity catalog","volumes","models","api"] },
+  { id: "querying-data", title: "Querying Data", group: "Develop",
+    excerpt: "Access Unity Catalog tables using the SQL connector or Spark Connect. Parameterized queries, Pandas DataFrames.",
+    keywords: ["sql","query","data","tables","spark","connector","pandas","warehouse","delta lake","spark connect"] },
+  { id: "secrets", title: "Secrets Management", group: "Develop",
+    excerpt: "Store API keys and credentials in Databricks Secret Scopes. Reference them in app.yml as environment variables.",
+    keywords: ["secrets","api key","credentials","secret scope","env vars","openai","rotate","acl"] },
+  { id: "ai-serving", title: "AI & Model Serving", group: "Develop",
+    excerpt: "Call Foundation Models (DBRX, Llama, Mistral) and custom ML endpoints. Streaming responses, RAG pattern.",
+    keywords: ["ai","llm","model","serving","foundation models","dbrx","llama","mistral","rag","streaming","chatgpt","embeddings"] },
+  { id: "rest-api", title: "REST API Apps", group: "Develop",
+    excerpt: "Build FastAPI HTTP APIs on Databricks Apps with automatic TLS, auth middleware, and streaming responses.",
+    keywords: ["fastapi","api","rest","http","endpoint","uvicorn","openapi","swagger","streaming"] },
+  { id: "local-dev", title: "Local Development", group: "Develop",
+    excerpt: "Run your app locally with real credentials injected. Hot reload, .env override, VS Code debugging.",
+    keywords: ["local","development","run local","debug","reload","hot reload","env file","vscode","testing"] },
+  { id: "deployment", title: "Deployment Guide", group: "Deploy",
+    excerpt: "Deploy with databricks apps deploy --watch. Rollback, multi-environment pattern, .databricksignore.",
+    keywords: ["deploy","deployment","rollback","staging","production","environments","bundle","health check"] },
+  { id: "permissions", title: "Permissions & Access", group: "Deploy",
+    excerpt: "Control access with CAN_VIEW, CAN_USE, CAN_RUN, CAN_MANAGE. Set permissions for users, groups, service principals.",
+    keywords: ["permissions","access","can_use","can_manage","can_view","group","user","service principal","acl"] },
+  { id: "cicd", title: "CI/CD Integration", group: "Deploy",
+    excerpt: "Automate deployments with GitHub Actions. Test job, deploy job, service principal secrets, GitLab CI, branch strategy.",
+    keywords: ["cicd","github actions","gitlab","automation","pipeline","continuous deployment","deploy on merge"] },
+  { id: "monitoring", title: "Monitoring & Logs", group: "Deploy",
+    excerpt: "Stream logs with --tail, filter by level, export to file. P50/P95/P99 metrics, alerts, audit logs.",
+    keywords: ["logs","monitoring","metrics","error rate","latency","alerts","audit","tail","debug","performance"] },
+  { id: "ex-dashboard", title: "Analytics Dashboard", group: "Examples",
+    excerpt: "Real-time sales dashboard with Streamlit, Delta Lake, Plotly. Date filters, KPI cards, line charts, CSV download.",
+    keywords: ["dashboard","example","streamlit","plotly","analytics","sales","kpi","chart","delta lake"] },
+  { id: "ex-chatbot", title: "AI Chatbot", group: "Examples",
+    excerpt: "Streaming chat interface with conversation history, powered by Databricks Foundation Models (Llama 3.1).",
+    keywords: ["chatbot","example","chat","llm","streaming","llama","conversation","history","foundation models"] },
+  { id: "ex-geo", title: "Geospatial Explorer", group: "Examples",
+    excerpt: "Interactive map app with pydeck scatter layers, loading spatial data from Delta Lake via SQL connector.",
+    keywords: ["map","geo","geospatial","pydeck","example","spatial","locations","coordinates"] },
+  { id: "ex-quality", title: "Data Quality Monitor", group: "Examples",
+    excerpt: "Dash app showing Lakehouse Monitoring quality scores. Color-coded pass/fail tables with drill-down.",
+    keywords: ["data quality","dash","example","monitor","lakehouse","dqm","scores","pass","fail","checks"] },
+];
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let currentPageId = 'first-app';
+let tocObserver = null;
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATE
+// ═══════════════════════════════════════════════════════════════
+function navigate(id) {
+  // Hide all pages
+  document.querySelectorAll('.doc-page').forEach(p => p.classList.remove('active'));
+
+  // Show target
+  const page = document.getElementById('page-' + id);
+  if (!page) return;
+  page.classList.add('active');
+  currentPageId = id;
+
+  // Update sidebar active state
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.id === id);
+  });
+
+  // Build prev/next
+  buildPrevNext(id);
+
+  // Build TOC
+  buildTOC(page);
+
+  // Scroll to top
+  const main = document.getElementById('main-content');
+  main.scrollTop = 0;
+  window.scrollTo(0, 0);
+
+  // Update URL hash without reload
+  history.pushState(null, '', '#' + id);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BUILD SIDEBAR
+// ═══════════════════════════════════════════════════════════════
+function buildSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  sidebar.innerHTML = '';
+
+  NAV_DATA.forEach((group, gi) => {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'nav-group';
+
+    const headerEl = document.createElement('div');
+    headerEl.className = 'nav-group-header';
+    headerEl.innerHTML = `${group.group}<svg class="chevron" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    headerEl.addEventListener('click', () => {
+      headerEl.classList.toggle('collapsed');
+      itemsEl.classList.toggle('collapsed');
+    });
+
+    const itemsEl = document.createElement('div');
+    itemsEl.className = 'nav-group-items';
+
+    group.items.forEach(item => {
+      const a = document.createElement('a');
+      a.className = 'nav-item';
+      a.textContent = item.label;
+      a.dataset.id = item.id;
+      a.href = '#' + item.id;
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        navigate(item.id);
+        // Close mobile sidebar
+        if (window.innerWidth < 768) toggleSidebar(false);
+      });
+      itemsEl.appendChild(a);
+    });
+
+    groupEl.appendChild(headerEl);
+    groupEl.appendChild(itemsEl);
+    sidebar.appendChild(groupEl);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BUILD TOC
+// ═══════════════════════════════════════════════════════════════
+function buildTOC(pageEl) {
+  const tocList = document.getElementById('toc-list');
+  tocList.innerHTML = '';
+
+  // Disconnect previous observer
+  if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
+
+  const headings = pageEl.querySelectorAll('h2, h3');
+  if (headings.length === 0) return;
+
+  headings.forEach(h => {
+    const li = document.createElement('li');
+    li.className = 'toc-item' + (h.tagName === 'H3' ? ' h3' : '');
+    const a = document.createElement('a');
+    a.textContent = h.textContent.replace(/\s*#\s*$/, '');
+    a.href = '#' + h.id;
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    li.appendChild(a);
+    li.dataset.hid = h.id;
+    tocList.appendChild(li);
+  });
+
+  // Intersection observer for scroll tracking
+  initTOCTracking(pageEl);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TOC SCROLL TRACKING
+// ═══════════════════════════════════════════════════════════════
+function initTOCTracking(pageEl) {
+  const headings = Array.from(pageEl.querySelectorAll('h2, h3'));
+  if (!headings.length) return;
+
+  const tocItems = document.querySelectorAll('#toc-list .toc-item');
+
+  const setActive = (id) => {
+    tocItems.forEach(li => {
+      li.classList.toggle('active', li.dataset.hid === id);
+    });
+  };
+
+  // Use a simple approach: track which heading is near top of viewport
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setActive(entry.target.id);
+        }
+      });
+    },
+    {
+      rootMargin: '-70px 0px -60% 0px',
+      threshold: 0,
+    }
+  );
+
+  headings.forEach(h => observer.observe(h));
+  tocObserver = observer;
+
+  // Set first item active by default
+  if (tocItems.length > 0) {
+    tocItems[0].classList.add('active');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BUILD PREV / NEXT
+// ═══════════════════════════════════════════════════════════════
+function buildPrevNext(id) {
+  const idx = ALL_PAGES.findIndex(p => p.id === id);
+  const container = document.getElementById('prev-next-' + id);
+  if (!container) return;
+
+  const prev = idx > 0 ? ALL_PAGES[idx - 1] : null;
+  const next = idx < ALL_PAGES.length - 1 ? ALL_PAGES[idx + 1] : null;
+
+  let html = '<div class="prev-next">';
+
+  if (prev) {
+    html += `<a class="prev-next-card prev" href="#${prev.id}" onclick="navigate('${prev.id}');return false;">
+      <div class="pnc-label"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 3L5 7l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</div>
+      <div class="pnc-title">${prev.label}</div>
+    </a>`;
+  } else {
+    html += '<div></div>';
+  }
+
+  if (next) {
+    html += `<a class="prev-next-card next" href="#${next.id}" onclick="navigate('${next.id}');return false;">
+      <div class="pnc-label">Next<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="pnc-title">${next.label}</div>
+    </a>`;
+  } else {
+    html += '<div></div>';
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════════════════════════
+function openSearch() {
+  document.getElementById('search-modal').classList.add('open');
+  setTimeout(() => document.getElementById('search-input').focus(), 50);
+  handleSearch('');
+}
+
+function closeSearch() {
+  document.getElementById('search-modal').classList.remove('open');
+  document.getElementById('search-input').value = '';
+}
+
+function handleSearch(query) {
+  const resultsEl = document.getElementById('search-results');
+  const q = query.trim().toLowerCase();
+
+  if (!q) {
+    // Show all pages grouped
+    renderSearchResults(SEARCH_INDEX, '');
+    return;
+  }
+
+  const scored = SEARCH_INDEX.map(item => {
+    let score = 0;
+    const titleLower = item.title.toLowerCase();
+    const excerptLower = item.excerpt.toLowerCase();
+    if (titleLower === q) score += 100;
+    else if (titleLower.startsWith(q)) score += 60;
+    else if (titleLower.includes(q)) score += 40;
+    if (excerptLower.includes(q)) score += 20;
+    item.keywords.forEach(kw => {
+      if (kw.includes(q)) score += 15;
+    });
+    return { ...item, score };
+  }).filter(i => i.score > 0).sort((a, b) => b.score - a.score);
+
+  renderSearchResults(scored, query);
+}
+
+function highlight(text, query) {
+  if (!query.trim()) return text;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp('(' + escaped + ')', 'gi'), '<mark>$1</mark>');
+}
+
+function renderSearchResults(items, query) {
+  const el = document.getElementById('search-results');
+  if (items.length === 0) {
+    el.innerHTML = `<div class="search-empty"><div class="search-empty-icon">🔍</div>No results for "<strong>${query}</strong>"</div>`;
+    return;
+  }
+
+  // Group by section
+  const groups = {};
+  items.forEach(item => {
+    if (!groups[item.group]) groups[item.group] = [];
+    groups[item.group].push(item);
+  });
+
+  let html = '';
+  Object.entries(groups).forEach(([group, gitems]) => {
+    html += `<div class="search-section-label">${group}</div>`;
+    gitems.forEach(item => {
+      html += `<div class="search-result-item" onclick="navigate('${item.id}');closeSearch();">
+        <div class="sri-title">${highlight(item.title, query)}</div>
+        <div class="sri-excerpt">${highlight(item.excerpt, query)}</div>
+      </div>`;
+    });
+  });
+
+  el.innerHTML = html;
+}
+
+document.getElementById('search-input').addEventListener('input', e => {
+  handleSearch(e.target.value);
+});
+
+// Close modal on backdrop click
+document.getElementById('search-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('search-modal')) closeSearch();
+});
+
+// ═══════════════════════════════════════════════════════════════
+// COPY CODE
+// ═══════════════════════════════════════════════════════════════
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText || pre.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    btn.textContent = 'Failed';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MOBILE SIDEBAR
+// ═══════════════════════════════════════════════════════════════
+function toggleSidebar(forceClose) {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (forceClose === false || sidebar.classList.contains('open')) {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+  } else {
+    sidebar.classList.add('open');
+    overlay.classList.add('open');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  const modal = document.getElementById('search-modal');
+  if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
+    e.preventDefault();
+    if (modal.classList.contains('open')) closeSearch();
+    else openSearch();
+  }
+  if (e.key === 'Escape' && modal.classList.contains('open')) {
+    closeSearch();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+buildSidebar();
+
+// Navigate to hash or default
+const hash = window.location.hash.slice(1);
+const validIds = ALL_PAGES.map(p => p.id);
+navigate(validIds.includes(hash) ? hash : 'first-app');
+
+// Handle browser back/forward
+window.addEventListener('popstate', () => {
+  const h = window.location.hash.slice(1);
+  if (validIds.includes(h)) navigate(h);
+});
+</script>
+</body>
+</html>

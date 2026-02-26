@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Databricks Apps — Build & Deploy Data Apps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Tokens ──────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:       #FF3621;
+      --orange:    #FF6B35;
+      --brand:     linear-gradient(135deg, #FF3621 0%, #FF6B35 100%);
+      --bg:        #0A0A0F;
+      --surface:   #111118;
+      --surface2:  #16161F;
+      --border:    rgba(255,255,255,0.07);
+      --border2:   rgba(255,255,255,0.12);
+      --text:      #F0F0F5;
+      --muted:     #8888A0;
+      --muted2:    #5A5A70;
+      --code-bg:   #0D0D14;
+      --radius:    12px;
+      --radius-lg: 20px;
+      --shadow:    0 4px 24px rgba(0,0,0,0.4);
+      --shadow-lg: 0 16px 64px rgba(0,0,0,0.6);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbar ───────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 3px; }
+
+    /* ── Utility ─────────────────────────────────────── */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .gradient-text {
+      background: var(--brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 12px; border-radius: 100px;
+      border: 1px solid rgba(255,54,33,.3);
+      color: var(--orange); background: rgba(255,54,33,.08);
+    }
+    .tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+
+    /* ── Nav ─────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: rgba(10,10,15,.85);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 15px; font-weight: 700; color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 30px; height: 30px;
+      background: var(--brand);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-logo-icon svg { width: 16px; height: 16px; fill: white; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-links a {
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      text-decoration: none; padding: 6px 12px; border-radius: 8px;
+      transition: color .2s, background .2s;
+    }
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .nav-cta {
+      font-size: 13px; font-weight: 600; color: white;
+      text-decoration: none; padding: 7px 16px;
+      background: var(--brand); border-radius: 8px;
+      transition: opacity .2s, transform .2s;
+    }
+    .nav-cta:hover { opacity: .9; transform: translateY(-1px); }
+
+    /* ── Hero ─────────────────────────────────────────── */
+    .hero {
+      padding: 140px 0 100px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -40%; left: 50%; transform: translateX(-50%);
+      width: 900px; height: 600px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255,54,33,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero .tag { margin-bottom: 28px; }
+    .hero h1 {
+      font-size: clamp(40px, 6vw, 72px);
+      font-weight: 800; letter-spacing: -.03em;
+      line-height: 1.1; margin-bottom: 24px;
+    }
+    .hero p {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--muted); max-width: 580px;
+      margin: 0 auto 44px;
+    }
+    .hero-actions {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 14px; font-weight: 600;
+      padding: 12px 24px; border-radius: 10px;
+      text-decoration: none; transition: all .2s;
+      cursor: pointer; border: none;
+    }
+    .btn-primary {
+      background: var(--brand); color: white;
+      box-shadow: 0 4px 20px rgba(255,54,33,.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,54,33,.45); }
+    .btn-secondary {
+      background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border2);
+    }
+    .btn-secondary:hover { background: var(--surface); border-color: var(--muted2); transform: translateY(-1px); }
+    .btn svg { width: 16px; height: 16px; }
+
+    /* Terminal preview */
+    .hero-terminal {
+      margin: 64px auto 0;
+      max-width: 640px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      text-align: left;
+    }
+    .terminal-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 14px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #FF5F57; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #28CA41; }
+    .terminal-title { margin-left: auto; margin-right: auto; font-size: 12px; color: var(--muted2); font-family: 'JetBrains Mono', monospace; }
+    .terminal-body { padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.8; }
+    .t-prompt { color: var(--muted); }
+    .t-cmd { color: #7DD3FC; }
+    .t-flag { color: #A78BFA; }
+    .t-val { color: #86EFAC; }
+    .t-out { color: var(--muted); }
+    .t-success { color: #34D399; }
+    .t-url { color: var(--orange); }
+    .t-cursor {
+      display: inline-block; width: 8px; height: 14px;
+      background: var(--orange); vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── Stat bar ─────────────────────────────────────── */
+    .stats {
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0;
+    }
+    .stat-item {
+      text-align: center; padding: 20px;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-size: 32px; font-weight: 800;
+      letter-spacing: -.03em;
+      background: var(--brand);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Section layout ───────────────────────────────── */
+    section { padding: 96px 0; }
+    .section-header { text-align: center; margin-bottom: 64px; }
+    .section-header .tag { margin-bottom: 20px; }
+    .section-header h2 {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800; letter-spacing: -.03em;
+      margin-bottom: 16px;
+    }
+    .section-header p { font-size: 17px; color: var(--muted); max-width: 540px; margin: 0 auto; }
+
+    /* ── Feature cards ────────────────────────────────── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .feature-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .feature-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px; margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+    /* ── Quick Start ─────────────────────────────────── */
+    .quickstart { background: var(--surface); }
+    .quickstart-wrap {
+      display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px;
+      align-items: start;
+    }
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: flex; gap: 20px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .step:last-child { border-bottom: none; }
+    .step:hover { opacity: .85; }
+    .step.active .step-num { background: var(--brand); color: white; }
+    .step.active .step-title { color: var(--text); }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--surface2); border: 1px solid var(--border2);
+      color: var(--muted); font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: background .2s;
+    }
+    .step-content { flex: 1; }
+    .step-title { font-size: 15px; font-weight: 600; color: var(--muted); margin-bottom: 6px; transition: color .2s; }
+    .step-desc { font-size: 13px; color: var(--muted2); line-height: 1.6; }
+
+    .code-panel {
+      position: sticky; top: 84px;
+    }
+    .code-panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-bottom: none;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .code-panel-title { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .code-lang {
+      font-size: 11px; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--orange);
+      background: rgba(255,107,53,.1); border: 1px solid rgba(255,107,53,.2);
+      padding: 3px 10px; border-radius: 100px;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border2);
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 24px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+    .code-pane { display: none; }
+    .code-pane.active { display: block; }
+
+    /* Syntax */
+    .kw { color: #C084FC; }
+    .fn { color: #7DD3FC; }
+    .str { color: #86EFAC; }
+    .cmt { color: #4B5563; font-style: italic; }
+    .num { color: #FCA5A5; }
+    .var { color: var(--text); }
+    .dec { color: #FDE68A; }
+    .op  { color: var(--muted); }
+
+    /* ── Docs Tabs ────────────────────────────────────── */
+    .tabs {
+      display: flex; gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 32px;
+      width: fit-content;
+    }
+    .tab {
+      font-size: 13px; font-weight: 500;
+      padding: 8px 20px; border-radius: 9px;
+      color: var(--muted); cursor: pointer;
+      transition: all .2s; border: none;
+      background: transparent;
+    }
+    .tab.active {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border2);
+    }
+    .tab:hover:not(.active) { color: var(--text); }
+
+    .doc-content { display: none; }
+    .doc-content.active { display: block; }
+
+    /* ── Doc cards grid ───────────────────────────────── */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-decoration: none;
+      display: block;
+      transition: all .2s;
+    }
+    .doc-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+    .doc-card-icon { font-size: 24px; margin-bottom: 14px; }
+    .doc-card h3 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .doc-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .doc-card-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600; color: var(--orange);
+      margin-top: 14px; text-decoration: none;
+    }
+    .doc-card-link svg { width: 12px; height: 12px; }
+
+    /* ── Architecture ─────────────────────────────────── */
+    .arch-diagram {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      margin-top: 48px;
+    }
+    .arch-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .arch-row:last-child { margin-bottom: 0; }
+    .arch-box {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 13px; font-weight: 500;
+      text-align: center;
+      min-width: 120px;
+      transition: border-color .2s;
+    }
+    .arch-box:hover { border-color: var(--orange); }
+    .arch-box.highlight {
+      background: rgba(255,54,33,.08);
+      border-color: rgba(255,54,33,.35);
+      color: var(--orange);
+    }
+    .arch-arrow { color: var(--muted2); font-size: 18px; }
+    .arch-label {
+      width: 100%; text-align: center;
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: var(--muted2); margin-bottom: 16px;
+    }
+    .arch-divider {
+      border: none; border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    /* ── CTA ──────────────────────────────────────────── */
+    .cta-section {
+      padding: 96px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; bottom: -40%; left: 50%; transform: translateX(-50%);
+      width: 800px; height: 500px;
+      background: radial-gradient(ellipse at 50% 100%, rgba(255,54,33,.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 24px;
+      padding: 64px 48px;
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .cta-card h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800; letter-spacing: -.03em;
+      margin-bottom: 16px;
+    }
+    .cta-card p { font-size: 17px; color: var(--muted); margin-bottom: 36px; }
+    .cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── Footer ───────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+    }
+    .footer-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-logo { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy { font-size: 12px; color: var(--muted2); }
+
+    /* ── Responsive ───────────────────────────────────── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .quickstart-wrap { grid-template-columns: 1fr; gap: 40px; }
+      .code-panel { position: static; }
+      .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .stat-item:last-child { border-bottom: none; }
+      .cta-card { padding: 40px 24px; }
+      .arch-diagram { padding: 24px 16px; }
+      section { padding: 64px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ──────────────────────────────────────────────── -->
+<nav>
+  <div class="container nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      Databricks Apps
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#quickstart">Quick Start</a>
+      <a href="docs.html">Docs</a>
+      <a href="#architecture">Architecture</a>
+    </div>
+    <a href="#quickstart" class="btn btn-primary btn-sm nav-cta">Get Started</a>
+  </div>
+</nav>
+
+<!-- ── Hero ─────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+    <div class="tag">Now Generally Available</div>
+    <h1>Build data apps<br/><span class="gradient-text">at Lakehouse speed</span></h1>
+    <p>Deploy full-stack applications directly on Databricks — with built-in authentication, governed data access, and zero infrastructure overhead.</p>
+    <div class="hero-actions">
+      <a href="#quickstart" class="btn btn-primary">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.3 1.4a.7.7 0 0 1 .7.7v11.8a.7.7 0 0 1-1.07.63L1.43 11.3A.7.7 0 0 1 1 10.7V5.3a.7.7 0 0 1 .43-.63L4.93 1.47a.7.7 0 0 1 .37-.07zm5.4 0a.7.7 0 0 1 .37.07l3.5 3.2A.7.7 0 0 1 15 5.3v5.4a.7.7 0 0 1-.43.63l-3.5 3.2a.7.7 0 0 1-1.07-.63V2.1a.7.7 0 0 1 .7-.7z"/></svg>
+        Start Building
+      </a>
+      <a href="docs.html" class="btn btn-secondary">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M14 1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM4 4h8v1H4V4zm0 3h8v1H4V7zm0 3h5v1H4v-1z"/></svg>
+        Read Docs
+      </a>
+    </div>
+
+    <div class="hero-terminal">
+      <div class="terminal-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="terminal-title">~/my-app — zsh</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="t-prompt">$ </span><span class="t-cmd">pip install</span> <span class="t-val">databricks-sdk</span></div>
+        <div><span class="t-out">Successfully installed databricks-sdk</span></div>
+        <br/>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">databricks</span> <span class="t-flag">apps</span> <span class="t-val">create</span> <span class="t-flag">--name</span> <span class="t-val">my-data-app</span></div>
+        <div><span class="t-out">✓ Validating workspace connection...</span></div>
+        <div><span class="t-out">✓ Creating app resources...</span></div>
+        <div><span class="t-out">✓ Configuring OAuth and permissions...</span></div>
+        <br/>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">databricks</span> <span class="t-flag">apps</span> <span class="t-val">deploy</span> <span class="t-flag">--watch</span></div>
+        <div><span class="t-out">✓ Building app bundle...</span></div>
+        <div><span class="t-out">✓ Uploading to workspace...</span></div>
+        <div><span class="t-success">✓ App live at </span><span class="t-url">https://my-data-app.databricks.app</span></div>
+        <div><span class="t-cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats ─────────────────────────────────────────────── -->
+<div class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Infrastructure to manage</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">&lt;5m</div>
+        <div class="stat-label">From code to live app</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">10k+</div>
+        <div class="stat-label">Apps deployed globally</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">99.9%</div>
+        <div class="stat-label">Platform uptime SLA</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Features ──────────────────────────────────────────── -->
+<section id="features">
+  <div class="container">
+    <div class="section-header">
+      <div class="tag">Platform Features</div>
+      <h2>Everything you need to ship<br/>production data apps</h2>
+      <p>No servers. No DevOps. No configuration hell. Just your app and your data.</p>
+    </div>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(99,102,241,.12)">🔐</div>
+        <h3>Built-in Auth & SSO</h3>
+        <p>Apps inherit Databricks Unity Catalog identity. Users authenticate via your organization's SSO — no custom auth code required.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(16,185,129,.12)">⚡</div>
+        <h3>Serverless Compute</h3>
+        <p>Apps run on serverless compute that scales automatically with traffic. Cold starts under 2 seconds. Pay only for what you use.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(245,158,11,.12)">🗂️</div>
+        <h3>Unity Catalog Access</h3>
+        <p>Query Delta Lake tables, volumes, and models directly. Governed access enforced transparently at the platform level.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(239,68,68,.12)">🛠️</div>
+        <h3>Any Framework</h3>
+        <p>Deploy Streamlit, Gradio, Dash, FastAPI, or any Python web framework. Bring your existing code — no rewrites needed.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(59,130,246,.12)">🔗</div>
+        <h3>Secrets & Config</h3>
+        <p>Securely inject secrets at runtime from Databricks Secrets. Environment config managed in <code style="font-size:12px;color:var(--orange);font-family:'JetBrains Mono',monospace">app.yml</code> — no .env files committed.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(168,85,247,.12)">📊</div>
+        <h3>Observability Built-in</h3>
+        <p>Logs, metrics, and traces available in the Databricks workspace. Debug issues without switching tools or context.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Quick Start ────────────────────────────────────────── -->
+<section id="quickstart" class="quickstart">
+  <div class="container">
+    <div class="section-header">
+      <div class="tag">Quick Start</div>
+      <h2>Up and running in minutes</h2>
+      <p>Four steps to your first deployed Databricks App.</p>
+    </div>
+
+    <div class="quickstart-wrap">
+      <div class="steps">
+
+        <div class="step active" onclick="setStep(0)">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Install the CLI</div>
+            <div class="step-desc">Install the Databricks CLI and configure it with your workspace credentials.</div>
+          </div>
+        </div>
+
+        <div class="step" onclick="setStep(1)">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Create your app</div>
+            <div class="step-desc">Scaffold a new app with a single command or bring your existing Python project.</div>
+          </div>
+        </div>
+
+        <div class="step" onclick="setStep(2)">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Write your code</div>
+            <div class="step-desc">Use <code style="color:var(--orange);font-family:'JetBrains Mono',monospace;font-size:12px">app.py</code> as your entry point. Access Databricks resources via the SDK or SQL connector.</div>
+          </div>
+        </div>
+
+        <div class="step" onclick="setStep(3)">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Deploy & share</div>
+            <div class="step-desc">Deploy with one command. Your app gets a stable HTTPS URL you can share with colleagues immediately.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="code-panel">
+
+        <!-- Step 0 -->
+        <div class="code-pane active" id="pane-0">
+          <div class="code-panel-header">
+            <span class="code-panel-title">Install &amp; Configure</span>
+            <span class="code-lang">Shell</span>
+          </div>
+          <pre><span class="cmt"># Install the Databricks CLI</span>
+<span class="fn">curl</span> <span class="op">-fsSL</span> https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh <span class="op">|</span> <span class="fn">sh</span>
+
+<span class="cmt"># Authenticate with your workspace</span>
+<span class="fn">databricks</span> configure
+<span class="op">&gt;</span> Databricks Host: <span class="str">https://&lt;your-workspace&gt;.azuredatabricks.net</span>
+<span class="op">&gt;</span> Personal Access Token: <span class="str">dapi••••••••••••••••</span>
+
+<span class="cmt"># Verify connection</span>
+<span class="fn">databricks</span> current-user me
+<span class="op">{</span>
+  <span class="str">"userName"</span><span class="op">:</span> <span class="str">"you@company.com"</span><span class="op">,</span>
+  <span class="str">"displayName"</span><span class="op">:</span> <span class="str">"Your Name"</span>
+<span class="op">}</span></pre>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="code-pane" id="pane-1">
+          <div class="code-panel-header">
+            <span class="code-panel-title">Create App</span>
+            <span class="code-lang">Shell</span>
+          </div>
+          <pre><span class="cmt"># Create a new app (interactive)</span>
+<span class="fn">databricks</span> apps create <span class="op">--name</span> my-data-app
+
+<span class="cmt"># Or scaffold from a template</span>
+<span class="fn">databricks</span> apps init <span class="op">--template</span> streamlit \
+  <span class="op">--name</span> sales-dashboard
+
+<span class="cmt"># Your project structure:</span>
+<span class="str">my-data-app/</span>
+<span class="str">├── app.yml         </span><span class="cmt"># App manifest</span>
+<span class="str">├── app.py          </span><span class="cmt"># Entry point</span>
+<span class="str">├── requirements.txt</span>
+<span class="str">└── .databricks/    </span><span class="cmt"># Local config</span></pre>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="code-pane" id="pane-2">
+          <div class="code-panel-header">
+            <span class="code-panel-title">app.py — Streamlit Example</span>
+            <span class="code-lang">Python</span>
+          </div>
+          <pre><span class="kw">import</span> <span class="var">streamlit</span> <span class="kw">as</span> <span class="var">st</span>
+<span class="kw">from</span> <span class="var">databricks</span><span class="op">.</span><span class="var">sdk</span> <span class="kw">import</span> <span class="var">WorkspaceClient</span>
+<span class="kw">from</span> <span class="var">databricks</span><span class="op">.</span><span class="var">connect</span> <span class="kw">import</span> <span class="var">DatabricksSession</span>
+
+<span class="cmt"># SDK auto-authenticates from the app environment</span>
+<span class="var">w</span> <span class="op">=</span> <span class="fn">WorkspaceClient</span><span class="op">()</span>
+<span class="var">spark</span> <span class="op">=</span> <span class="var">DatabricksSession</span><span class="op">.</span><span class="fn">builder</span><span class="op">.</span><span class="fn">getOrCreate</span><span class="op">()</span>
+
+<span class="var">st</span><span class="op">.</span><span class="fn">title</span><span class="op">(</span><span class="str">"Sales Dashboard"</span><span class="op">)</span>
+
+<span class="cmt"># Query a Unity Catalog table directly</span>
+<span class="var">df</span> <span class="op">=</span> <span class="var">spark</span><span class="op">.</span><span class="fn">sql</span><span class="op">(</span><span class="str">"""
+  SELECT region, SUM(revenue) as total
+  FROM catalog.sales.transactions
+  WHERE date >= current_date - 30
+  GROUP BY region
+"""</span><span class="op">)</span>
+
+<span class="var">st</span><span class="op">.</span><span class="fn">bar_chart</span><span class="op">(</span><span class="var">df</span><span class="op">.</span><span class="fn">toPandas</span><span class="op">().</span><span class="fn">set_index</span><span class="op">(</span><span class="str">"region"</span><span class="op">))</span></pre>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="code-pane" id="pane-3">
+          <div class="code-panel-header">
+            <span class="code-panel-title">Deploy</span>
+            <span class="code-lang">Shell</span>
+          </div>
+          <pre><span class="cmt"># Deploy your app</span>
+<span class="fn">databricks</span> apps deploy <span class="op">--watch</span>
+
+<span class="op">✓</span> Packaging app bundle<span class="op">...</span>
+<span class="op">✓</span> Uploading to workspace<span class="op">...</span>
+<span class="op">✓</span> Provisioning compute<span class="op">...</span>
+<span class="op">✓</span> Health checks passed
+
+<span class="str">App URL: https://my-data-app-acme.databricks.app</span>
+
+<span class="cmt"># Share access with teammates</span>
+<span class="fn">databricks</span> apps permissions set \
+  <span class="op">--user</span> alice@company.com \
+  <span class="op">--level</span> CAN_USE
+
+<span class="cmt"># View deployment logs</span>
+<span class="fn">databricks</span> apps logs <span class="op">--tail</span></pre>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Architecture ───────────────────────────────────────── -->
+<section id="architecture">
+  <div class="container">
+    <div class="section-header">
+      <div class="tag">Architecture</div>
+      <h2>How Databricks Apps works</h2>
+      <p>Your app runs inside the Databricks platform — authenticated and governed by design.</p>
+    </div>
+
+    <div class="arch-diagram">
+      <div class="arch-label">User Layer</div>
+      <div class="arch-row">
+        <div class="arch-box">Browser / API Client</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">Databricks SSO</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box highlight">Your App</div>
+      </div>
+
+      <hr class="arch-divider"/>
+      <div class="arch-label">App Runtime</div>
+      <div class="arch-row">
+        <div class="arch-box">Serverless Container</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">Databricks SDK</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">OAuth Token Exchange</div>
+      </div>
+
+      <hr class="arch-divider"/>
+      <div class="arch-label">Databricks Platform</div>
+      <div class="arch-row">
+        <div class="arch-box">Unity Catalog</div>
+        <div class="arch-arrow">·</div>
+        <div class="arch-box">SQL Warehouse</div>
+        <div class="arch-arrow">·</div>
+        <div class="arch-box">MLflow Models</div>
+        <div class="arch-arrow">·</div>
+        <div class="arch-box">Secrets</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Docs ───────────────────────────────────────────────── -->
+<section id="docs" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-header">
+      <div class="tag">Documentation</div>
+      <h2>Learn to build great apps</h2>
+      <p>Guides, references, and examples to take you from prototype to production.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="setTab('get-started')">Get Started</button>
+      <button class="tab" onclick="setTab('develop')">Develop</button>
+      <button class="tab" onclick="setTab('deploy')">Deploy</button>
+      <button class="tab" onclick="setTab('examples')">Examples</button>
+    </div>
+
+    <!-- Get Started -->
+    <div class="doc-content active" id="tab-get-started">
+      <div class="doc-grid">
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🚀</div>
+          <h3>Your First App</h3>
+          <p>Build and deploy a simple Streamlit app that queries Unity Catalog in under 10 minutes.</p>
+          <span class="doc-card-link">Read guide <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">⚙️</div>
+          <h3>CLI Reference</h3>
+          <p>Complete reference for all <code style="font-size:12px;color:var(--orange);font-family:'JetBrains Mono',monospace">databricks apps</code> CLI commands, flags, and options.</p>
+          <span class="doc-card-link">View reference <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🔑</div>
+          <h3>Authentication</h3>
+          <p>Understand how Databricks Apps handles user identity, service principals, and OAuth flows.</p>
+          <span class="doc-card-link">Learn more <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">📋</div>
+          <h3>app.yml Reference</h3>
+          <p>Configure your app's resources, environment variables, secrets, and compute settings.</p>
+          <span class="doc-card-link">View schema <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Develop -->
+    <div class="doc-content" id="tab-develop">
+      <div class="doc-grid">
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🐍</div>
+          <h3>Python SDK Guide</h3>
+          <p>Use the Databricks SDK for Python to interact with workspaces, jobs, clusters, and more from your app.</p>
+          <span class="doc-card-link">Read guide <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🗃️</div>
+          <h3>Querying Data</h3>
+          <p>Connect to SQL Warehouses with <code style="font-size:12px;color:var(--orange);font-family:'JetBrains Mono',monospace">databricks-sql-connector</code> or use Spark Connect for DataFrame APIs.</p>
+          <span class="doc-card-link">View examples <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🔒</div>
+          <h3>Secrets Management</h3>
+          <p>Safely inject API keys and credentials at runtime using Databricks Secrets without hardcoding sensitive values.</p>
+          <span class="doc-card-link">Learn more <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🤖</div>
+          <h3>AI &amp; Model Serving</h3>
+          <p>Call Model Serving endpoints and Foundation Model APIs directly from your app to build AI-powered experiences.</p>
+          <span class="doc-card-link">Get started <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🌐</div>
+          <h3>REST API Apps</h3>
+          <p>Build FastAPI or Flask backends that expose REST endpoints, with automatic TLS and load balancing included.</p>
+          <span class="doc-card-link">Read guide <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🔄</div>
+          <h3>Local Development</h3>
+          <p>Develop and test locally with <code style="font-size:12px;color:var(--orange);font-family:'JetBrains Mono',monospace">databricks apps run local</code>, then deploy when ready.</p>
+          <span class="doc-card-link">Learn more <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Deploy -->
+    <div class="doc-content" id="tab-deploy">
+      <div class="doc-grid">
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🚢</div>
+          <h3>Deployment Guide</h3>
+          <p>Understand deployment slots, rollback strategies, and how to use <code style="font-size:12px;color:var(--orange);font-family:'JetBrains Mono',monospace">--watch</code> for zero-downtime deploys.</p>
+          <span class="doc-card-link">Read guide <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">👥</div>
+          <h3>Permissions &amp; Access</h3>
+          <p>Control who can view, use, and manage your app using Databricks workspace permission levels.</p>
+          <span class="doc-card-link">View docs <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🔁</div>
+          <h3>CI/CD Integration</h3>
+          <p>Automate deployments with GitHub Actions, GitLab CI, or Azure DevOps using the Databricks CLI in pipelines.</p>
+          <span class="doc-card-link">Get started <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">📈</div>
+          <h3>Monitoring &amp; Logs</h3>
+          <p>Access real-time logs, set up alerts, and monitor app performance directly in the Databricks UI.</p>
+          <span class="doc-card-link">Learn more <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Examples -->
+    <div class="doc-content" id="tab-examples">
+      <div class="doc-grid">
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">📊</div>
+          <h3>Analytics Dashboard</h3>
+          <p>A Streamlit app with interactive filters, charts, and real-time data from a Unity Catalog SQL table.</p>
+          <span class="doc-card-link">View on GitHub <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🤖</div>
+          <h3>AI Chatbot</h3>
+          <p>A Gradio-based chat interface using Databricks Foundation Model APIs with RAG over your own data.</p>
+          <span class="doc-card-link">View on GitHub <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🗺️</div>
+          <h3>Geospatial Explorer</h3>
+          <p>A FastAPI + deck.gl app visualizing geospatial data stored in Delta Lake, with live filtering.</p>
+          <span class="doc-card-link">View on GitHub <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🔍</div>
+          <h3>Data Quality Monitor</h3>
+          <p>A Dash app that surfaces Databricks Lakehouse Monitoring results with drill-down and alerting.</p>
+          <span class="doc-card-link">View on GitHub <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">📁</div>
+          <h3>File Uploader</h3>
+          <p>Upload CSVs to Unity Catalog Volumes, trigger inference pipelines, and view results — all from the browser.</p>
+          <span class="doc-card-link">View on GitHub <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+        <a href="#" class="doc-card">
+          <div class="doc-card-icon">🛒</div>
+          <h3>Recommendation Engine</h3>
+          <p>Serve real-time ML recommendations via a FastAPI app backed by a deployed MLflow model endpoint.</p>
+          <span class="doc-card-link">View on GitHub <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────── -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card">
+      <h2>Ready to build your<br/><span class="gradient-text">first Databricks App?</span></h2>
+      <p>Join thousands of developers shipping data applications directly on the Databricks Lakehouse.</p>
+      <div class="cta-actions">
+        <a href="#quickstart" class="btn btn-primary">
+          <svg viewBox="0 0 16 16" fill="currentColor" style="width:16px;height:16px"><path d="M6 3.5L12 8l-6 4.5v-9z"/></svg>
+          Start for Free
+        </a>
+        <a href="docs.html" class="btn btn-secondary">Explore Documentation</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <a href="#" class="footer-logo">
+        <div class="nav-logo-icon" style="width:24px;height:24px;border-radius:6px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" style="width:12px;height:12px"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        Databricks Apps
+      </a>
+      <div class="footer-links">
+        <a href="#">Docs</a>
+        <a href="#">Changelog</a>
+        <a href="#">Community</a>
+        <a href="#">Status</a>
+        <a href="#">Support</a>
+      </div>
+      <span class="footer-copy">© 2025 Databricks, Inc.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Quick Start step switcher ──
+  function setStep(index) {
+    document.querySelectorAll('.step').forEach((el, i) => {
+      el.classList.toggle('active', i === index);
+    });
+    document.querySelectorAll('.code-pane').forEach((el, i) => {
+      el.classList.toggle('active', i === index);
+    });
+  }
+
+  // ── Docs tab switcher ──
+  const TAB_IDS = ['get-started', 'develop', 'deploy', 'examples'];
+  function setTab(id) {
+    document.querySelectorAll('.tab').forEach((el, i) => {
+      el.classList.toggle('active', TAB_IDS[i] === id);
+    });
+    document.querySelectorAll('.doc-content').forEach(el => {
+      el.classList.toggle('active', el.id === 'tab-' + id);
+    });
+  }
+
+  // ── Intersection observer for subtle fade-in ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.feature-card, .doc-card, .step, .stat-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = 'opacity .45s ease, transform .45s ease';
+    observer.observe(el);
+  });
+
+  // ── Smooth active nav link highlighting ──
+  const sections = document.querySelectorAll('section[id], div[id="docs"]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 100) current = sec.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current
+        ? 'var(--text)'
+        : 'var(--muted)';
+    });
+  });
+</script>
+
+</body>
+</html>
